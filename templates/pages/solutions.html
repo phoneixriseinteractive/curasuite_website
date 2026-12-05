@@ -1,120 +1,90 @@
 {% extends "base/base.html" %}
 {% load static icons %}
-{# Shared layout for the solutions sales pages. Extended by solutions_doctors.html and solutions_labs.html; #}
-{# section order follows a sales flow: promise → pain → solution → proof → process → price → social proof → ask. #}
+{# Solutions sales page — one template for both audiences (context built in apps/pages/views.py from pages/content.py). #}
 
 {% block seo_title %}{% if seo %}{{ seo.get_title }}{% else %}{{ page.title }} | CuraSuite{% endif %}{% endblock %}
 {% block meta_description %}{% if seo %}{{ seo.get_description }}{% else %}{{ page.excerpt }}{% endif %}{% endblock %}
 
-{# The page ends with its own demo form, so skip the site-wide CTA banner. #}
-{% block contextual_cta %}{% endblock %}
-
 {% block content %}
-<div class="sol" style="--accent: {% block accent %}#2563EB{% endblock %};">
+{% if audience == "labs" %}
+  {% include "components/sections/hero.html" with visual="curalabs" explore_url="/products/curalabs/" explore_label="Explore CuraLabs" %}
+{% else %}
+  {% include "components/sections/hero.html" with visual="doctors" explore_url="/products/curaos/" explore_label="Explore CuraOS" %}
+{% endif %}
 
-<!-- ═══ HERO ════════════════════════════════════════════════════════════════ -->
-<section class="sol-hero">
-  <div class="container">
-    <div class="split-even" style="gap: var(--space-12);">
-      <div>
-        <div class="sol-eyebrow">{% block hero_eyebrow %}{% endblock %}</div>
-        <h1 class="sol-hero__title">{% block hero_title %}{{ page.title }}{% endblock %}</h1>
-        <p class="sol-hero__lead">{% block hero_lead %}{{ page.excerpt }}{% endblock %}</p>
-        <div class="sol-hero__actions">
-          <a href="#demo" class="btn btn-lg sol-btn-primary">Book a Free Demo {% icon "arrow-right" size=18 %}</a>
-          <a href="#pricing" class="btn btn-lg sol-btn-ghost">See Pricing</a>
-        </div>
-        <ul class="sol-checks">{% block hero_trust %}{% endblock %}</ul>
+<!-- ═══ WHAT'S HOLDING YOU BACK ═══════════════════════════════════════════ -->
+<section class="cs-section cs-section--tint">
+  <div class="cs-container">
+    <div class="cs-head" data-reveal>
+      <span class="cs-eyebrow">The problem</span>
+      <h2>What's holding your {% if audience == "labs" %}lab{% else %}practice{% endif %} back?</h2>
+      <p>{% if audience == "labs" %}Patients now compare and book tests on their phones. Labs that aren't digital lose them to the big chains — even when their quality is better.{% else %}Most clinics and hospitals don't lack skill — they lack systems. Paper, phones and memory can only stretch so far.{% endif %}</p>
+    </div>
+    <div class="cs-grid cs-grid--3">
+      {% for p in solution.pains %}
+      <div class="cs-pain" data-reveal style="--d:{% widthratio forloop.counter0 1 6 %}0ms;">
+        <span class="cs-icon-tile">{% icon p.icon size=22 stroke_width=1.75 %}</span>
+        <h3>{{ p.title }}</h3>
+        <p>{{ p.description }}</p>
       </div>
-      <div>{% block hero_visual %}{% endblock %}</div>
+      {% endfor %}
     </div>
   </div>
 </section>
 
-<!-- ═══ PAIN POINTS ═════════════════════════════════════════════════════════ -->
-<section class="section">
-  <div class="container">
-    <div class="sol-heading">
-      <div class="sol-label">Sound familiar?</div>
-      <h2>{% block pains_title %}{% endblock %}</h2>
+<!-- ═══ THE SOLUTION: products with animated screens ══════════════════════ -->
+<section class="cs-section">
+  <div class="cs-container">
+    <div class="cs-head" data-reveal>
+      <span class="cs-eyebrow cs-eyebrow--mint">The solution</span>
+      <h2>{% if audience == "labs" %}One platform that makes your lab <span class="cs-grad-text">franchise-grade</span>{% else %}Two products that <span class="cs-grad-text">work as one</span>{% endif %}</h2>
+      <p>{% if audience == "labs" %}CuraLabs puts your lab online, takes bookings around the clock and standardises every branch.{% else %}CuraOS runs your clinic or hospital from the inside; CuraCMS brings new patients in from the outside.{% endif %}</p>
     </div>
-    <div class="grid grid-4" style="gap: var(--space-6);">{% block pains %}{% endblock %}</div>
-  </div>
-</section>
-
-<!-- ═══ SOLUTION ════════════════════════════════════════════════════════════ -->
-<section class="section sol-tinted" id="solution">
-  <div class="container">{% block solution %}{% endblock %}</div>
-</section>
-
-<!-- ═══ OUTCOMES ════════════════════════════════════════════════════════════ -->
-<section class="sol-stats">
-  <div class="container">
-    <div class="grid grid-4" style="gap: var(--space-8);">{% block outcomes %}{% endblock %}</div>
-  </div>
-</section>
-
-<!-- ═══ HOW IT WORKS ════════════════════════════════════════════════════════ -->
-<section class="section">
-  <div class="container">
-    <div class="sol-heading">
-      <div class="sol-label">How it works</div>
-      <h2>Up and running without the hassle</h2>
-      <p>You focus on {% block steps_audience %}your patients{% endblock %}. We handle the setup.</p>
-    </div>
-    <div class="grid grid-3" style="gap: var(--space-6);">
-      <div class="sol-step">
-        <div class="sol-step__num">1</div>
-        <h3>Book a free demo</h3>
-        <p>A 30-minute call to understand how you work today and show you the product live.</p>
-      </div>
-      <div class="sol-step">
-        <div class="sol-step__num">2</div>
-        <h3>We set everything up</h3>
-        <p>Our team configures the platform, uploads your details and trains your staff. No technical knowledge needed.</p>
-      </div>
-      <div class="sol-step">
-        <div class="sol-step__num">3</div>
-        <h3>Go live and grow</h3>
-        <p>Start taking bookings online and running day-to-day work digitally — with our support team behind you.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ PRICING ═════════════════════════════════════════════════════════════ -->
-<section class="section sol-tinted" id="pricing">
-  <div class="container">
-    <div class="sol-heading">
-      <div class="sol-label">Pricing</div>
-      <h2>Simple pricing. No surprises.</h2>
-      <p>Setup and staff training are included. Talk to us for a quote tailored to your {% block pricing_audience %}practice{% endblock %}.</p>
-    </div>
-    {% block pricing %}{% endblock %}
-  </div>
-</section>
-
-<!-- ═══ TESTIMONIALS ════════════════════════════════════════════════════════ -->
-{% if testimonials %}
-<section class="section">
-  <div class="container">
-    <div class="sol-heading">
-      <div class="sol-label">Customer stories</div>
-      <h2>Trusted by healthcare professionals</h2>
-    </div>
-    <div class="grid grid-2" style="gap: var(--space-6);">
-      {% for t in testimonials %}
-      <div class="testimonial-card">
-        <div style="color:#F59E0B;margin-bottom:var(--space-3);">{{ t.star_display }}</div>
-        <p style="color:var(--text-secondary);font-size:var(--text-base);line-height:var(--leading-relaxed);margin-bottom:var(--space-5);font-style:italic;">"{{ t.feedback }}"</p>
-        <div style="display:flex;align-items:center;gap:var(--space-3);">
-          {% if t.photo %}<img src="{{ t.photo.url }}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;" loading="lazy">
-          {% else %}<div style="width:44px;height:44px;background:color-mix(in srgb, var(--accent) 12%, white);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);flex-shrink:0;">{{ t.customer_name|slice:":1" }}</div>{% endif %}
-          <div>
-            <div style="font-size:var(--text-sm);font-weight:var(--font-semi);">{{ t.customer_name }}</div>
-            <div style="font-size:var(--text-xs);color:var(--text-muted);">{{ t.designation }}{% if t.clinic_name %}, {{ t.clinic_name }}{% endif %}{% if t.location %} — {{ t.location }}{% endif %}</div>
+    <div style="display:grid;gap:96px;">
+      {% for p in solution_products %}
+      <div class="cs-product{% if forloop.counter|divisibleby:2 %} cs-product--flip{% endif %}" data-reveal>
+        <div>{% include "components/sections/player.html" with flow=p.flow url=p.slug|add:".curasuite.app" %}</div>
+        <div>
+          <div class="cs-product__name">
+            <h3>{{ p.name }}</h3>
+            <span class="cs-product__badge">{% if p.slug == "curaos" %}Run your clinic{% elif p.slug == "curacms" %}Grow your practice{% else %}Digitise your lab{% endif %}</span>
           </div>
+          <p class="cs-product__tagline">{{ p.short_description|default:p.tagline }}</p>
+          <ul class="cs-checks cs-checks--2">
+            {% for f in p.features.all|slice:":6" %}<li><span>{% icon "check" size=13 stroke_width=3 %}</span>{{ f.title }}</li>{% endfor %}
+          </ul>
+          <a href="{{ p.get_absolute_url }}" class="cs-link">Explore {{ p.name }} {% icon "arrow-right" size=16 %}</a>
         </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% include "components/sections/stats.html" %}
+
+<!-- ═══ PRICING ═══════════════════════════════════════════════════════════ -->
+{% if solution_products %}
+<section class="cs-section cs-section--tint" id="pricing">
+  <div class="cs-container">
+    <div class="cs-head" data-reveal>
+      <span class="cs-eyebrow">Pricing</span>
+      <h2>Simple plans. Unlimited staff.</h2>
+      <p>Setup and training are included on every plan. Talk to us for a quote tailored to your {% if audience == "labs" %}lab network{% else %}clinic or hospital{% endif %}.</p>
+    </div>
+    <div x-data="tabs('{{ solution_products.0.slug }}')">
+      {% if solution_products|length > 1 %}
+      <div class="cs-tabs__wrap">
+        <div class="cs-tabs" role="tablist">
+          {% for p in solution_products %}
+          <button type="button" role="tab" {% if forloop.first %}class="is-on"{% endif %} :class="{ 'is-on': tab === '{{ p.slug }}' }" @click="tab = '{{ p.slug }}'">{{ p.name }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% for p in solution_products %}
+      <div x-show="tab === '{{ p.slug }}'"{% if not forloop.first %} x-cloak{% endif %}>
+        {% include "components/sections/plans.html" with product=p %}
       </div>
       {% endfor %}
     </div>
@@ -122,54 +92,7 @@
 </section>
 {% endif %}
 
-<!-- ═══ FINAL CTA + DEMO FORM ═══════════════════════════════════════════════ -->
-<section class="sol-cta" id="demo">
-  <div class="container">
-    <div class="split-even" style="gap: var(--space-12); align-items: center;">
-      <div>
-        <div class="sol-label sol-label--light">Free demo</div>
-        <h2 style="color:white;margin-bottom:var(--space-4);">{% block cta_title %}See it in action{% endblock %}</h2>
-        <p style="color:rgba(255,255,255,.75);font-size:var(--text-lg);line-height:var(--leading-relaxed);margin-bottom:var(--space-6);">
-          {% block cta_lead %}Book a free 30-minute demo and we'll show you exactly how it works for you.{% endblock %}
-        </p>
-        <ul class="sol-checks sol-checks--light">
-          <li>{% icon "check" size=18 stroke_width=2.5 %} Free, no-obligation demo</li>
-          <li>{% icon "check" size=18 stroke_width=2.5 %} Tailored to how you work</li>
-          <li>{% icon "check" size=18 stroke_width=2.5 %} Response within 1 business day</li>
-        </ul>
-      </div>
-
-      <div class="card sol-form-card">
-        <h3 style="margin-bottom:var(--space-2);">Book your free demo</h3>
-        <p style="font-size:var(--text-sm);color:var(--text-secondary);margin-bottom:var(--space-6);">Takes 30 minutes. We'll call you to fix a time.</p>
-        <form method="post" action="/contact/"
-              hx-post="/contact/demo/"
-              hx-target="#solutions-form-wrap"
-              hx-swap="innerHTML"
-              data-gtm-event="main_site_form" data-gtm-form-name="main_site_contact">
-          {% csrf_token %}
-          <div id="solutions-form-wrap">
-            <div style="display:flex;flex-direction:column;gap:var(--space-3);">
-              <input type="text" name="full_name" required placeholder="Your full name *" class="sol-input" autocomplete="name">
-              <input type="email" name="email" required placeholder="Email address *" class="sol-input" autocomplete="email">
-              <input type="tel" name="phone" placeholder="Phone number" class="sol-input" autocomplete="tel">
-              <input type="text" name="organization" placeholder="{% block org_placeholder %}Clinic / Organisation name{% endblock %}" class="sol-input">
-              <select name="product_interest" class="sol-input">{% block product_options %}{% endblock %}</select>
-              <input type="hidden" name="source" value="solutions_page">
-              {% include "components/captcha_field.html" %}
-              <button type="submit" class="btn btn-lg sol-btn-primary" style="width:100%;justify-content:center;">
-                Request Free Demo {% icon "arrow-right" size=18 %}
-              </button>
-            </div>
-          </div>
-        </form>
-        <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:var(--space-3);">
-          No credit card required · Response within 1 business day
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-</div>
+{% include "components/sections/lead_form.html" with title=solution.demo_title product_interest=solution.product_interest org_placeholder=solution.org_placeholder %}
+{% include "components/sections/testimonials.html" %}
+{% include "components/sections/faq.html" with tint=True %}
 {% endblock %}

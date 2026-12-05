@@ -1,0 +1,14 @@
+{% load icons %}
+<div class="cs-popup__done" data-popup-done>
+  <span class="cs-popup__done-icon">{% icon "check" size=34 stroke_width=3 %}</span>
+  <h2 class="cs-popup__title">Thank you, {{ submission.full_name }}!</h2>
+  <p class="cs-popup__sub">{{ choice.success_message|default:"We've received your details. Our team will be in touch shortly." }}</p>
+  <div class="cs-popup__nav" style="justify-content:center;">
+    {% if choice.resource_url %}<a href="{{ choice.resource_url }}" class="cs-btn cs-btn--primary" target="_blank" rel="noopener">{% icon "download" size=16 %} Download the guide</a>{% endif %}
+    <a href="/contact/" class="cs-btn {% if choice.resource_url %}cs-btn--outline{% else %}cs-btn--primary{% endif %}">Book a free demo</a>
+  </div>
+</div>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  dataLayer.push({ event: 'lead_popup_submit', popup_segment: '{{ choice.label|escapejs }}', popup_locations: '{{ submission.locations_label|escapejs }}' });
+</script>

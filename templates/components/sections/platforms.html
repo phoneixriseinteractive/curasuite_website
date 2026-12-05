@@ -1,0 +1,29 @@
+{% load static icons %}
+{# Available platforms — web, mobile & desktop. Param: platforms #}
+<section class="cs-section cs-section--lilac">
+  <div class="cs-container cs-platforms">
+    <div>
+      <div class="cs-head cs-head--left" data-reveal style="margin-bottom:24px;">
+        <span class="cs-eyebrow cs-eyebrow--mint">Available platforms</span>
+        <h2>Web, mobile &amp; desktop. <span class="cs-grad-text">Your clinic, everywhere.</span></h2>
+        <p>One account, every device. Your data stays in sync whether you're at the reception desk, in the consultation room or on the move.</p>
+      </div>
+      <div>
+        {% for p in platforms %}
+        <div class="cs-platform" data-reveal style="--d:{% widthratio forloop.counter0 1 12 %}0ms;">
+          <span class="cs-icon-tile{% if forloop.counter == 2 %} cs-icon-tile--mint{% endif %}">{% icon p.icon size=24 stroke_width=1.75 %}</span>
+          <div><h3>{{ p.title }}</h3><p>{{ p.description }}</p></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="cs-devices" data-reveal aria-hidden="true">
+      <div class="cs-device-desktop"><img src="{% static 'img/CuraOS/Hero/cura-os-dashboard.webp' %}" alt="" width="840" height="693" loading="lazy"></div>
+      <div class="cs-device-laptop">
+        <div class="cs-device-laptop__screen"><img src="{% static 'img/CuraLabs/Hero/cura-labs-dashboard.webp' %}" alt="" width="1896" height="876" loading="lazy"></div>
+        <div class="cs-device-laptop__base"></div>
+      </div>
+      <div class="cs-device-phone"><img src="{% static 'img/CuraCms/Hero/cura-cms-mobile.webp' %}" alt="" width="382" height="775" loading="lazy"></div>
+    </div>
+  </div>
+</section>

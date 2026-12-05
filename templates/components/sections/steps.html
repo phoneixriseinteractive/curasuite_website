@@ -1,0 +1,24 @@
+{% load icons %}
+{# From Demo to Live in 4 Simple Steps. Param: steps #}
+<section class="cs-section cs-section--tint">
+  <div class="cs-container">
+    <div class="cs-head" data-reveal>
+      <span class="cs-eyebrow cs-eyebrow--mint">How it works</span>
+      <h2>From demo to live in {{ steps|length }} simple steps</h2>
+      <p>We do the heavy lifting — setup, data migration and training. You keep your focus on patients.</p>
+    </div>
+    <div class="cs-steps">
+      <div class="cs-steps__line" aria-hidden="true"><i></i></div>
+      {% for s in steps %}
+      <div class="cs-step" style="--d:{% widthratio forloop.counter0 1 5 %}00ms;">
+        <div class="cs-step__num">{% icon s.icon size=28 stroke_width=1.75 %}<b>{{ forloop.counter }}</b></div>
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.description }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:48px;" data-reveal>
+      <a href="/contact/" class="cs-btn cs-btn--primary cs-btn--lg">Start with a free demo {% icon "arrow-right" size=16 %}</a>
+    </div>
+  </div>
+</section>

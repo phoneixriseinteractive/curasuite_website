@@ -1,80 +1,56 @@
-<!-- CuraSuite — Site Header -->
-{% load static %}
-<header id="site-header" x-data="{ mobileOpen: false }" style="position:sticky;top:0;z-index:var(--z-sticky);background:white;border-bottom:1px solid var(--border-default);box-shadow:var(--shadow-sm);">
-  <div class="container" style="display:flex;align-items:center;justify-content:space-between;height:64px;">
-
-    <!-- Logo -->
-    <a href="/" style="display:flex;align-items:center;text-decoration:none;">
-      <img src="{% static 'img/curasuite-logo-header.webp' %}" alt="{{ SITE_NAME }}" width="320" height="127" style="height:38px;width:auto;display:block;">
+{% load static icons %}
+{# CuraSuite — sticky site header #}
+<header id="site-header" class="cs-header" x-data="{ mobileOpen: false }" @keydown.escape.window="mobileOpen = false">
+  <div class="cs-container cs-header__bar">
+    <a href="/" class="cs-header__logo" aria-label="{{ SITE_NAME }} home">
+      <img src="{% static 'img/brand/curasuite-logo.svg' %}" alt="{{ SITE_NAME }}" width="700" height="263">
     </a>
 
-    <!-- Desktop nav -->
-    <nav class="desktop-nav" aria-label="Primary navigation" style="align-items:center;gap:var(--space-6);">
+    <nav class="cs-nav" aria-label="Primary navigation">
       {% for item in PRIMARY_NAV %}
         {% if item.has_dropdown and item.children %}
-        <!-- Dropdown item -->
-        <div x-data="{ open: false }" style="position:relative;">
-          <button @click="open = !open" @keydown.escape="open = false"
-                  style="display:flex;align-items:center;gap:4px;font-size:var(--text-sm);font-weight:var(--font-medium);color:var(--text-secondary);background:none;border:none;cursor:pointer;padding:0;">
+        <div class="cs-nav__item" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @keydown.escape="open = false">
+          <button type="button" class="cs-nav__link{% if request.path|slice:':10' == item.url|slice:':10' %} is-active{% endif %}" @click="open = !open" :aria-expanded="open">
             {{ item.label }}
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" :style="open ? 'transform:rotate(180deg);transition:.15s' : 'transition:.15s'"><polyline points="6 9 12 15 18 9"/></svg>
+            <span :style="open && 'transform:rotate(180deg)'" style="display:inline-flex;transition:transform .2s;">{% icon "chevron-down" size=15 %}</span>
           </button>
-          <div x-show="open" @click.outside="open = false" x-transition
-               style="position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);background:white;border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:8px;min-width:240px;z-index:200;">
+          <div class="cs-nav__menu" x-show="open" x-cloak @click.outside="open = false" x-transition.opacity.duration.200ms>
             {% for child in item.children %}
-            <a href="{{ child.url }}"
-               style="display:block;padding:10px 14px;border-radius:var(--radius-md);text-decoration:none;transition:background .1s;"
-               onmouseover="this.style.background='var(--color-primary-50)'" onmouseout="this.style.background=''">
-              <div style="font-size:var(--text-sm);font-weight:var(--font-medium);color:var(--text-primary);">{{ child.label }}</div>
-              {% if child.description %}<div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:2px;">{{ child.description }}</div>{% endif %}
+            <a href="{{ child.url }}">
+              <span class="cs-icon-tile{% cycle '' ' cs-icon-tile--mint' %}">{% icon child.icon size=22 stroke_width=1.75 %}</span>
+              <span><strong>{{ child.label }}</strong>{{ child.description }}</span>
             </a>
             {% endfor %}
           </div>
         </div>
         {% else %}
-        <!-- Flat link -->
-        <a href="{{ item.url }}"
-           style="font-size:var(--text-sm);font-weight:var(--font-medium);color:var(--text-secondary);text-decoration:none;"
-           onmouseover="this.style.color='var(--color-primary-600)'" onmouseout="this.style.color='var(--text-secondary)'">
-          {{ item.label }}
-        </a>
+        <a href="{{ item.url }}" class="cs-nav__link{% if item.url == '/' and request.path == '/' %} is-active{% elif item.url != '/' and item.url in request.path %} is-active{% endif %}">{{ item.label }}</a>
         {% endif %}
       {% endfor %}
     </nav>
 
-    <div style="display:flex;align-items:center;gap:var(--space-3);">
-      <a href="/contact/" class="btn btn-primary btn-sm desktop-nav" style="display:inline-flex;">Book Demo</a>
-
-      <!-- Mobile menu toggle -->
-      <button class="mobile-nav-toggle" @click="mobileOpen = !mobileOpen" aria-label="Toggle menu" :aria-expanded="mobileOpen"
-              style="align-items:center;justify-content:center;background:none;border:none;cursor:pointer;padding:8px;color:var(--text-primary);">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" x-show="!mobileOpen"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" x-show="mobileOpen" x-cloak><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    <div class="cs-header__actions">
+      <a href="/contact/" class="cs-btn cs-btn--primary cs-btn--sm cs-header__cta">Book Free Demo</a>
+      <button type="button" class="cs-burger" @click="mobileOpen = !mobileOpen" :aria-expanded="mobileOpen" aria-controls="mobile-nav" aria-label="Toggle menu">
+        <span x-show="!mobileOpen">{% icon "menu" size=22 %}</span>
+        <span x-show="mobileOpen" x-cloak>{% icon "x" size=22 %}</span>
       </button>
     </div>
   </div>
 
-  <!-- Mobile nav panel -->
-  <div class="mobile-nav-panel" x-show="mobileOpen" x-cloak @click.outside="mobileOpen = false"
-       style="display:flex;flex-direction:column;gap:2px;padding:var(--space-4);border-top:1px solid var(--border-default);background:white;">
+  <nav id="mobile-nav" class="cs-mobile" x-show="mobileOpen" x-cloak aria-label="Mobile navigation">
     {% for item in PRIMARY_NAV %}
       {% if item.has_dropdown and item.children %}
-      <div x-data="{ subOpen: false }">
-        <button @click="subOpen = !subOpen"
-                style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:var(--space-3) var(--space-2);background:none;border:none;cursor:pointer;font-size:var(--text-sm);font-weight:var(--font-medium);color:var(--text-primary);">
-          {{ item.label }}
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" :style="subOpen ? 'transform:rotate(180deg);transition:.15s' : 'transition:.15s'"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div x-show="subOpen" x-collapse style="padding-left:var(--space-4);display:flex;flex-direction:column;">
-          {% for child in item.children %}
-          <a href="{{ child.url }}" style="padding:var(--space-2);font-size:var(--text-sm);color:var(--text-secondary);text-decoration:none;">{{ child.label }}</a>
-          {% endfor %}
+      <div x-data="{ sub: false }">
+        <button type="button" class="cs-mobile__toggle" @click="sub = !sub" :aria-expanded="sub">{{ item.label }} {% icon "chevron-down" size=16 %}</button>
+        <div class="cs-mobile__sub" x-show="sub" x-cloak>
+          {% for child in item.children %}<a href="{{ child.url }}">{{ child.label }}</a>{% endfor %}
         </div>
       </div>
       {% else %}
-      <a href="{{ item.url }}" style="padding:var(--space-3) var(--space-2);font-size:var(--text-sm);font-weight:var(--font-medium);color:var(--text-primary);text-decoration:none;">{{ item.label }}</a>
+      <a href="{{ item.url }}">{{ item.label }}</a>
       {% endif %}
     {% endfor %}
-    <a href="/contact/" class="btn btn-primary" style="margin-top:var(--space-3);justify-content:center;">Book Demo</a>
-  </div>
+    <a href="/contact/" class="cs-btn cs-btn--primary cs-btn--block" style="margin-top:18px;border-bottom:0;color:#fff;justify-content:center;">Book Free Demo</a>
+  </nav>
 </header>

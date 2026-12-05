@@ -1,0 +1,34 @@
+{% load static icons %}
+{# Auto-playing screen tour ("video flow"). Params: flow (list from products/content.py), url (address-bar label) #}
+{% if flow %}
+<div class="cs-player" x-data="sequence({{ flow|length }}, 4500)" :class="{ 'is-paused': halted }"
+     @mouseenter="hold(true)" @mouseleave="hold(false)" style="--dur:4.5s;">
+  <div class="cs-player__frame">
+    <div class="cs-window__bar"><i></i><i></i><i></i><b>{{ url|default:"app.curasuite.app" }}</b></div>
+    <div class="cs-player__screens">
+      {% for s in flow %}
+      <img src="{% static s.image %}" width="{{ s.w }}" height="{{ s.h }}" alt="{{ s.title }}" loading="lazy"
+           {% if forloop.first %}class="is-on"{% endif %} :class="{ 'is-on': i === {{ forloop.counter0 }} }">
+      {% endfor %}
+      <div class="cs-player__caption">
+        <button type="button" class="cs-player__toggle" @click="toggle()" :aria-label="paused ? 'Play tour' : 'Pause tour'">
+          <span x-show="!paused">{% icon "pause" size=14 %}</span><span x-show="paused" x-cloak>{% icon "play" size=14 %}</span>
+        </button>
+        {% for s in flow %}
+        <div x-show="i === {{ forloop.counter0 }}"{% if not forloop.first %} x-cloak{% endif %} aria-live="polite">
+          <strong>{{ s.title }}</strong><p>{{ s.caption }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="cs-player__steps" role="tablist" aria-label="Product tour steps">
+    {% for s in flow %}
+    <button type="button" role="tab" class="cs-player__step{% if forloop.first %} is-on{% endif %}" @click="go({{ forloop.counter0 }})"
+            :class="{ 'is-on': i === {{ forloop.counter0 }}, 'is-done': i > {{ forloop.counter0 }} }" :aria-selected="i === {{ forloop.counter0 }}">
+      <span class="cs-player__bar"><i></i></span>{{ s.label }}
+    </button>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}

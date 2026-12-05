@@ -44,6 +44,7 @@ class Lead(AuditedModel):
         ORGANIC       = "organic",       _("Organic Search")
         REFERRAL      = "referral",      _("Referral")
         CHATBOT       = "chatbot",       _("AI Chatbot")
+        POPUP         = "popup",         _("Website Popup")
         DIRECT        = "direct",        _("Direct")
         OTHER         = "other",         _("Other")
 
@@ -54,6 +55,7 @@ class Lead(AuditedModel):
         PHYSIOTHERAPY    = "physiotherapy",    _("Physiotherapy Clinic")
         PATHOLOGY_LAB    = "pathology_lab",    _("Pathology Lab")
         DIAGNOSTIC       = "diagnostic",       _("Diagnostic Center")
+        CLINIC           = "clinic",           _("Clinic")
         HOSPITAL         = "hospital",         _("Hospital")
         OTHER            = "other",            _("Other")
 

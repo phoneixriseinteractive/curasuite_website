@@ -1,0 +1,22 @@
+{% load icons %}
+{# "Our clients" — moving strip of approved customers (from Testimonials). Param: clients #}
+{% if clients %}
+<section class="cs-clients" aria-label="Our clients">
+  <p class="cs-clients__label">Trusted by clinics, hospitals &amp; labs across India</p>
+  <div class="cs-marquee" style="--speed:{% widthratio clients|length 1 5 %}s;">
+    <div class="cs-marquee__track">
+      {% for pass in "ab" %}
+      <div class="cs-marquee__group"{% if forloop.last %} aria-hidden="true"{% endif %}>
+        {% for c in clients %}
+        <div class="cs-client">
+          {% if c.photo %}<img class="cs-client__avatar" src="{{ c.photo.url }}" alt="" width="40" height="40" loading="lazy">
+          {% else %}<span class="cs-client__avatar">{% if c.product == "CuraLabs" %}{% icon "flask" size=18 %}{% else %}{% icon "stethoscope" size=18 %}{% endif %}</span>{% endif %}
+          <span><strong>{{ c.clinic_name|default:c.customer_name }}</strong><small>{% if c.location %}{{ c.location }} · {% endif %}{{ c.product|default:"CuraSuite" }}</small></span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,20 @@
+{% load icons %}
+{# Why CuraSuite — bento grid. Param: items #}
+<section class="cs-section">
+  <div class="cs-container">
+    <div class="cs-head" data-reveal>
+      <span class="cs-eyebrow">Why CuraSuite?</span>
+      <h2>Built for Indian healthcare. <span class="cs-grad-text">Not retrofitted for it.</span></h2>
+      <p>Generic software makes your team adapt to it. CuraSuite is designed around how Indian clinics, hospitals and labs actually work.</p>
+    </div>
+    <div class="cs-bento">
+      {% for w in items %}
+      <div class="cs-feature{% if forloop.counter == 1 %} cs-feature--lilac{% elif forloop.counter == 5 %} cs-feature--mint{% endif %}" data-reveal style="--d:{% widthratio forloop.counter0 1 6 %}0ms;">
+        <span class="cs-icon-tile{% if forloop.counter|divisibleby:2 %} cs-icon-tile--mint{% endif %}">{% icon w.icon size=24 stroke_width=1.75 %}</span>
+        <h3>{{ w.title }}</h3>
+        <p>{{ w.description }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>

@@ -1,20 +1,20 @@
-{% load integrations_tags %}
-{% load static %}
-{# CuraSuite — Newsletter signup component #}
-<section style="background:var(--color-primary-900);color:white;padding:var(--space-12) 0;">
-  <div class="container" style="max-width:560px;text-align:center;">
-    <h2 style="color:white;margin-bottom:var(--space-3);">CuraSuite Insights</h2>
-    <p style="opacity:.8;margin-bottom:var(--space-6);">Healthcare technology guides, product updates, and clinic growth strategies.</p>
-    <form hx-post="{% url 'newsletter:subscribe' %}" hx-target="#newsletter-response" hx-swap="innerHTML" novalidate>
-      {% csrf_token %}
-      <div id="newsletter-response">
-        <div style="display:flex;gap:var(--space-3);">
-          <input type="email" name="email" placeholder="your@email.com" autocomplete="email" required
-            class="form-input" style="flex:1;background:white;color:var(--text-primary);">
-          <button type="submit" class="btn btn-accent">Subscribe</button>
-        </div>
+{% load icons %}
+{# CuraSuite — newsletter subscription (common to every page) #}
+<section class="cs-newsletter" aria-labelledby="newsletter-title">
+  <div class="cs-container">
+    <div class="cs-newsletter__box" data-reveal>
+      <div>
+        <span class="cs-eyebrow">CuraSuite Insights</span>
+        <h2 id="newsletter-title">Healthcare tech, delivered monthly.</h2>
+        <p>Practical guides for clinics and labs, product updates and ABDM news. No spam — unsubscribe anytime.</p>
       </div>
-    </form>
-    <p style="font-size:var(--text-xs);opacity:.6;margin-top:var(--space-4);">No spam. Unsubscribe anytime.</p>
+      <form hx-post="{% url 'newsletter:subscribe' %}" hx-target="#newsletter-response" hx-swap="innerHTML" novalidate>
+        {% csrf_token %}
+        <div id="newsletter-response">
+          {% include "newsletter/partials/subscribe_form.html" %}
+        </div>
+        <p class="cs-newsletter__note">Join 3,000+ healthcare professionals.</p>
+      </form>
+    </div>
   </div>
 </section>

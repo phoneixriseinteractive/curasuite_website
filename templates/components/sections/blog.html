@@ -1,0 +1,31 @@
+{% load icons %}
+{# Blog section. Param: posts #}
+{% if posts %}
+<section class="cs-section cs-section--tint">
+  <div class="cs-container">
+    <div class="cs-head__row" data-reveal>
+      <div class="cs-head cs-head--left">
+        <span class="cs-eyebrow">From the blog</span>
+        <h2>Insights for modern clinics &amp; labs</h2>
+        <p>Guides on going digital, ABDM, patient experience and growing your practice.</p>
+      </div>
+      <a href="/blog/" class="cs-btn cs-btn--outline">View all articles {% icon "arrow-right" size=16 %}</a>
+    </div>
+    <div class="cs-grid cs-grid--3">
+      {% for blog in posts %}
+      <article class="cs-post" data-reveal style="--d:{% widthratio forloop.counter0 1 12 %}0ms;">
+        <div class="cs-post__img">
+          {% if blog.featured_image %}<img src="{{ blog.featured_image.url }}" alt="" loading="lazy">{% else %}{% icon "file-text" size=44 stroke_width=1.5 %}{% endif %}
+        </div>
+        <div class="cs-post__body">
+          {% if blog.category %}<span class="cs-post__cat">{{ blog.category.name }}</span>{% endif %}
+          <h3><a href="{{ blog.get_absolute_url }}">{{ blog.title }}</a></h3>
+          <p>{{ blog.excerpt|truncatechars:120 }}</p>
+          <div class="cs-post__meta"><span>{% if blog.published_at %}{{ blog.published_at|date:"M j, Y" }}{% endif %}</span><span>{{ blog.reading_time_minutes }} min read</span></div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

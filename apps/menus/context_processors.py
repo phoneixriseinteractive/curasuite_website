@@ -18,14 +18,17 @@ def navigation(request):
         "SOCIAL_LINKS": social_links,
         "ALL_PRODUCTS": all_products,
         "PRIMARY_NAV": [
+            {"label": "Home", "url": "/", "has_dropdown": False, "children": []},
+            {"label": "About Us", "url": "/about/", "has_dropdown": False, "children": []},
             {
                 "label": "Products",
                 "url": "/products/",
                 "has_dropdown": True,
                 "children": [
-                    {"label": "CuraCMS",   "url": "/products/curacms/",   "description": "Website CMS for doctors & clinics"},
-                    {"label": "CuraLabs",  "url": "/products/curalabs/",  "description": "Digital platform for pathology labs"},
-                    {"label": "CuraOS",    "url": "/products/curaos/",    "description": "Complete clinic management software"},
+                    {"label": "CuraOS",   "url": "/products/curaos/",   "icon": "stethoscope",
+                     "description": "AI-based clinic & hospital management · ABDM integrated"},
+                    {"label": "CuraLabs", "url": "/products/curalabs/", "icon": "test-tube",
+                     "description": "Digital experience platform for labs of every scale"},
                 ],
             },
             {
@@ -33,13 +36,14 @@ def navigation(request):
                 "url": "/solutions/doctors/",
                 "has_dropdown": True,
                 "children": [
-                    {"label": "For Doctors & Clinics", "url": "/solutions/doctors/",        "description": "CuraOS + CuraCMS — run your clinic, grow your practice"},
-                    {"label": "For Pathology Labs",    "url": "/solutions/pathology-labs/", "description": "CuraLabs — online bookings, home collection & reports"},
+                    {"label": "For Doctors, Clinics & Hospitals", "url": "/solutions/doctors/", "icon": "building",
+                     "description": "Run your practice by the book and bring in new patients"},
+                    {"label": "For Pathology Labs", "url": "/solutions/pathology-labs/", "icon": "flask",
+                     "description": "Online booking, home collection & instant reports"},
                 ],
             },
-            {"label": "Pricing", "url": "/pricing/",  "has_dropdown": False, "children": []},
-            {"label": "Company", "url": "/about/",    "has_dropdown": False, "children": []},
-            {"label": "Blog",    "url": "/blog/",     "has_dropdown": False, "children": []},
-            {"label": "Contact", "url": "/contact/",  "has_dropdown": False, "children": []},
+            {"label": "Pricing", "url": "/pricing/", "has_dropdown": False, "children": []},
+            {"label": "Blogs",   "url": "/blog/",    "has_dropdown": False, "children": []},
+            {"label": "Contact", "url": "/contact/", "has_dropdown": False, "children": []},
         ],
     }

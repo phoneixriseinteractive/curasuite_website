@@ -50,6 +50,7 @@ LOCAL_APPS = [
     "apps.api",
     "apps.admin_panel",
     "apps.landing_pages",
+    "apps.popups",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

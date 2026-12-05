@@ -1,0 +1,32 @@
+{% load icons %}
+{# Testimonials — two-way scrolling wall of approved reviews. Param: testimonials #}
+{% if testimonials %}
+<section class="cs-section" style="overflow:hidden;">
+  <div class="cs-container">
+    <div class="cs-head" data-reveal>
+      <span class="cs-eyebrow">Testimonials</span>
+      <h2>Loved by doctors, lab owners <span class="cs-grad-text">and their teams</span></h2>
+      <p>Real feedback from clinics, hospitals and labs running on CuraSuite every day.</p>
+    </div>
+  </div>
+  <div class="cs-marquee cs-quotes" style="--speed:{% widthratio testimonials|length 1 9 %}s;">
+    <div class="cs-marquee__track">
+      {% for pass in "ab" %}
+      <div class="cs-marquee__group"{% if forloop.last %} aria-hidden="true"{% endif %}>
+        {% for t in testimonials %}
+        <figure class="cs-quote">
+          <div class="cs-quote__stars" aria-label="{{ t.rating }} out of 5 stars">{% for _ in "12345"|slice:t.rating|default:"12345" %}{% icon "star" size=16 %}{% endfor %}</div>
+          <blockquote class="cs-quote__text">“{{ t.feedback|truncatechars:220 }}”</blockquote>
+          <figcaption class="cs-quote__who">
+            {% if t.photo %}<img src="{{ t.photo.url }}" alt="" width="46" height="46" loading="lazy">{% else %}<span class="cs-quote__avatar">{{ t.customer_name|slice:":1" }}</span>{% endif %}
+            <span><strong>{{ t.customer_name }}</strong><small>{{ t.designation }}{% if t.clinic_name %}{% if t.designation %}, {% endif %}{{ t.clinic_name }}{% endif %}</small></span>
+            {% if t.product %}<span class="cs-quote__tag">{{ t.product }}</span>{% endif %}
+          </figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

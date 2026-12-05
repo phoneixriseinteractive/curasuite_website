@@ -22,9 +22,19 @@ def canonical_url(request) -> str:
     return url
 
 
+def _announcement():
+    """Active announcement bar for the removable top bar (None when off)."""
+    try:
+        from apps.settings_app.selectors import get_active_announcement
+        return get_active_announcement()
+    except Exception:
+        return None
+
+
 def site_settings(request):
     """Inject CuraSuite site settings into all templates."""
     return {
+        "ANNOUNCEMENT": _announcement(),
         "SITE_URL": get_site_url(),
         "CANONICAL_URL": canonical_url(request),
         "SITE_NAME": getattr(settings, "CURASUITE_SITE_NAME", "CuraSuite"),

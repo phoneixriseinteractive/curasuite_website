@@ -1,0 +1,17 @@
+{% load icons %}
+{# Removable offer bar — driven by the active AnnouncementBar (/manage/ → Settings). #}
+{% if ANNOUNCEMENT %}
+<div class="cs-topbar cs-topbar--{{ ANNOUNCEMENT.style }}" role="region" aria-label="Announcement"
+     {% if ANNOUNCEMENT.is_dismissible %}x-data="topbar('{{ ANNOUNCEMENT.pk }}')" x-show="show" x-cloak{% endif %}>
+  <div class="cs-topbar__inner">
+    <span class="cs-topbar__tag">Offer</span>
+    <span>{{ ANNOUNCEMENT.text }}</span>
+    {% if ANNOUNCEMENT.link_url %}
+    <a href="{{ ANNOUNCEMENT.link_url }}">{{ ANNOUNCEMENT.link_text|default:"Learn more" }} {% icon "arrow-right" size=14 stroke_width=2.5 %}</a>
+    {% endif %}
+  </div>
+  {% if ANNOUNCEMENT.is_dismissible %}
+  <button type="button" class="cs-topbar__close" @click="close()" aria-label="Dismiss announcement">{% icon "x" size=16 %}</button>
+  {% endif %}
+</div>
+{% endif %}

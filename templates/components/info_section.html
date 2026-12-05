@@ -1,0 +1,45 @@
+{% load icons %}
+{# CuraSuite — "talk to us" strip: call · email · message · demo (common to every page) #}
+{% with phone=SITE_SETTINGS.whatsapp_phone email="hello@curasuite.app" %}
+<section class="cs-info" aria-labelledby="info-title">
+  <div class="cs-container">
+    <div class="cs-info__head" data-reveal>
+      <div>
+        <span class="cs-eyebrow cs-eyebrow--mint">We're here to help</span>
+        <h2 id="info-title">Questions? Talk to a real person — the way you prefer.</h2>
+      </div>
+      <p style="color:var(--ink-3);max-width:360px;">Pick whichever is easiest — our healthcare team will get back to you quickly, in your language.</p>
+    </div>
+    <div class="cs-info__grid">
+      {% if phone %}
+      <a class="cs-info__card" href="tel:+{{ phone }}" data-reveal style="--d:.0s">
+        <span class="cs-icon-tile">{% icon "phone" size=22 %}</span>
+        <span><small>Call us</small><strong>+{{ phone|slice:":2" }} {{ phone|slice:"2:7" }} {{ phone|slice:"7:" }}</strong></span>
+        <span class="cs-info__go">{% icon "arrow-right" size=16 %}</span>
+      </a>
+      {% else %}
+      <a class="cs-info__card" href="/contact/" data-reveal style="--d:.0s">
+        <span class="cs-icon-tile">{% icon "phone" size=22 %}</span>
+        <span><small>Call us</small><strong>Request a call back</strong></span>
+        <span class="cs-info__go">{% icon "arrow-right" size=16 %}</span>
+      </a>
+      {% endif %}
+      <a class="cs-info__card" href="mailto:{{ email }}" data-reveal style="--d:.08s">
+        <span class="cs-icon-tile cs-icon-tile--mint">{% icon "mail" size=22 %}</span>
+        <span><small>Email us</small><strong>{{ email }}</strong></span>
+        <span class="cs-info__go">{% icon "arrow-right" size=16 %}</span>
+      </a>
+      <a class="cs-info__card" href="{% if phone %}https://wa.me/{{ phone }}?text={{ SITE_SETTINGS.whatsapp_message|default:'Hi! I would like to know more about CuraSuite.'|urlencode }}{% else %}/contact/{% endif %}"{% if phone %} target="_blank" rel="noopener"{% endif %} data-reveal style="--d:.16s">
+        <span class="cs-icon-tile">{% icon "message-circle" size=22 %}</span>
+        <span><small>Message us</small><strong>{% if phone %}Chat on WhatsApp{% else %}Send a message{% endif %}</strong></span>
+        <span class="cs-info__go">{% icon "arrow-right" size=16 %}</span>
+      </a>
+      <a class="cs-info__card cs-info__card--demo" href="/contact/" data-reveal style="--d:.24s">
+        <span class="cs-icon-tile">{% icon "calendar" size=22 %}</span>
+        <span><small>See it live</small><strong>Book a free demo</strong></span>
+        <span class="cs-info__go">{% icon "arrow-right" size=16 %}</span>
+      </a>
+    </div>
+  </div>
+</section>
+{% endwith %}

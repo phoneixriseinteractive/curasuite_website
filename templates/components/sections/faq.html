@@ -1,0 +1,23 @@
+{% load icons %}
+{# FAQ accordion. Params: faqs (objects with question/answer), title, tint #}
+{% if faqs %}
+<section class="cs-section{% if tint %} cs-section--tint{% endif %}" id="faq">
+  <div class="cs-container cs-faq">
+    <div class="cs-head cs-head--left">
+      <span class="cs-eyebrow">FAQ</span>
+      <h2>{{ title|default:"Frequently asked questions" }}</h2>
+      <p>Can't find what you're looking for? <a href="/contact/" class="cs-link">Talk to our team {% icon "arrow-right" size=15 %}</a></p>
+    </div>
+    <div class="cs-faq__list" x-data="accordion()">
+      {% for f in faqs %}
+      <div class="cs-faq__item{% if forloop.first %} is-open{% endif %}" :class="{ 'is-open': open === {{ forloop.counter0 }} }">
+        <button type="button" class="cs-faq__q" @click="toggle({{ forloop.counter0 }})" :aria-expanded="open === {{ forloop.counter0 }}" aria-controls="faq-a-{{ forloop.counter }}">
+          {{ f.question }}<span>{% icon "plus" size=16 stroke_width=2.5 %}</span>
+        </button>
+        <div class="cs-faq__a" id="faq-a-{{ forloop.counter }}" x-show="open === {{ forloop.counter0 }}"{% if not forloop.first %} x-cloak{% endif %}>{{ f.answer|linebreaksbr }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

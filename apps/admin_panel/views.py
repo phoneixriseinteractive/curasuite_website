@@ -1600,3 +1600,116 @@ def landing_page_edit(request, pk):
         "stats": get_dashboard_stats(),
         "page_title": f"Landing Page — {lp.headline}", "active_nav": "landing_pages",
     })
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# LEAD POPUP (questions, offers & submissions — apps/popups)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def _popup_choice_context():
+    from apps.crm.models import Lead
+    from apps.popups.models import PopupChoice
+    return {
+        "steps": PopupChoice.Step.choices,
+        "offer_types": PopupChoice.OfferType.choices,
+        "business_types": Lead.BusinessType.choices,
+        "product_options": ["CuraOS", "CuraLabs", "CuraCMS", "Not sure"],
+    }
+
+
+@admin_required
+def popup_settings(request):
+    from apps.popups.models import PopupChoice, PopupSubmission
+    from apps.popups.selectors import get_choices, get_popup_settings, get_recent_submissions
+    from apps.popups.services import update_popup_settings
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "save_settings":
+            update_popup_settings(request.POST)
+            _toast(request, "Popup settings saved.")
+        elif action == "toggle":
+            choice = PopupChoice.objects.filter(pk=request.POST.get("pk")).first()
+            if choice:
+                choice.is_active = not choice.is_active
+                choice.save(update_fields=["is_active"])
+        elif action == "delete":
+            PopupChoice.objects.filter(pk=request.POST.get("pk")).delete()
+            _toast(request, "Option deleted.")
+        return redirect("admin_panel:popup_settings")
+
+    return render(request, "admin_panel/popup/settings.html", {
+        "popup": get_popup_settings(),
+        "organisations": get_choices(PopupChoice.Step.ORGANISATION, active_only=False),
+        "locations": get_choices(PopupChoice.Step.LOCATIONS, active_only=False),
+        "recent": get_recent_submissions(limit=5),
+        "submission_count": PopupSubmission.objects.count(),
+        "stats": get_dashboard_stats(),
+        "page_title": "Lead Popup", "active_nav": "popup",
+    })
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def popup_choice_create(request):
+    from apps.popups.models import PopupChoice
+    from apps.popups.services import save_choice
+    step = request.GET.get("step") or request.POST.get("step") or PopupChoice.Step.ORGANISATION
+    if step not in PopupChoice.Step.values:
+        raise Http404
+    if request.method == "POST":
+        if not request.POST.get("label", "").strip():
+            _toast(request, "Label is required.", "error")
+        else:
+            save_choice(request.POST)
+            _toast(request, "Option added.")
+            return redirect("admin_panel:popup_settings")
+    return render(request, "admin_panel/popup/choice_form.html", {
+        "choice": None, "step": step, "action": "Add",
+        **_popup_choice_context(),
+        "stats": get_dashboard_stats(),
+        "page_title": "Add Popup Option", "active_nav": "popup",
+    })
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def popup_choice_edit(request, pk):
+    from apps.popups.models import PopupChoice
+    from apps.popups.services import save_choice
+    choice = get_object_or_404(PopupChoice, pk=pk)
+    if request.method == "POST":
+        if not request.POST.get("label", "").strip():
+            _toast(request, "Label is required.", "error")
+        else:
+            save_choice(request.POST, choice)
+            _toast(request, "Option updated.")
+            return redirect("admin_panel:popup_settings")
+    return render(request, "admin_panel/popup/choice_form.html", {
+        "choice": choice, "step": choice.step, "action": "Edit",
+        **_popup_choice_context(),
+        "stats": get_dashboard_stats(),
+        "page_title": f"Edit — {choice.label}", "active_nav": "popup",
+    })
+
+
+@admin_required
+def popup_submissions(request):
+    from apps.popups.models import PopupSubmission
+    qs = PopupSubmission.objects.select_related("lead").order_by("-created_at")
+    if request.GET.get("segment"):
+        qs = qs.filter(organisation_label=request.GET["segment"])
+    if request.GET.get("q"):
+        q = request.GET["q"]
+        from django.db.models import Q
+        qs = qs.filter(Q(full_name__icontains=q) | Q(email__icontains=q) | Q(phone__icontains=q))
+    page = Paginator(qs, 30).get_page(request.GET.get("page", 1))
+    segments = (PopupSubmission.objects.order_by().values_list("organisation_label", flat=True).distinct())
+    return render(request, "admin_panel/popup/submissions.html", {
+        "submissions": page,
+        "segments": sorted(set(segments)),
+        "segment_filter": request.GET.get("segment", ""),
+        "search": request.GET.get("q", ""),
+        "stats": get_dashboard_stats(),
+        "page_title": "Popup Submissions", "active_nav": "popup",
+    })

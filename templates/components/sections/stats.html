@@ -1,0 +1,17 @@
+{# Counters & metrics. Param: stats #}
+{% if stats %}
+<section class="cs-section cs-section--tight">
+  <div class="cs-container">
+    <div class="cs-stats" data-reveal>
+      <div class="cs-stats__grid">
+        {% for s in stats %}
+        <div class="cs-stat">
+          <div class="cs-stat__num"><span data-count="{{ s.value }}" data-decimals="{{ s.decimals|default:0 }}">{{ s.value }}</span>{{ s.suffix }}</div>
+          <div class="cs-stat__label">{{ s.label }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}

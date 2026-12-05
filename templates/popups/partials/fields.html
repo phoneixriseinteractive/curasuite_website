@@ -1,0 +1,20 @@
+{% load icons %}
+{# Step-3 fields. Re-rendered by popups:submit with errors when validation fails. #}
+{% if form.non_field_errors %}<p class="cs-popup__error">{{ form.non_field_errors.0 }}</p>{% endif %}
+{% if form.organisation.errors %}<p class="cs-popup__error">{{ form.organisation.errors.0 }}</p>{% elif form.locations.errors %}<p class="cs-popup__error">{{ form.locations.errors.0 }}</p>{% endif %}
+<div class="cs-popup__fields">
+  <div class="cs-field"><label for="pp-name">Full name *</label>
+    <input id="pp-name" class="cs-input" type="text" name="full_name" required autocomplete="name" placeholder="Dr. Ananya Rao" value="{{ form.full_name.value|default:'' }}">
+    {% if form.full_name.errors %}<small class="cs-popup__ferr">{{ form.full_name.errors.0 }}</small>{% endif %}</div>
+  <div class="cs-field"><label for="pp-email">Email *</label>
+    <input id="pp-email" class="cs-input" type="email" name="email" required autocomplete="email" placeholder="you@hospital.in" value="{{ form.email.value|default:'' }}">
+    {% if form.email.errors %}<small class="cs-popup__ferr">{{ form.email.errors.0 }}</small>{% endif %}</div>
+  <div class="cs-field"><label for="pp-phone">Phone number *</label>
+    <input id="pp-phone" class="cs-input" type="tel" name="phone" required autocomplete="tel" placeholder="+91 98xxx xxxxx" value="{{ form.phone.value|default:'' }}">
+    {% if form.phone.errors %}<small class="cs-popup__ferr">{{ form.phone.errors.0 }}</small>{% endif %}</div>
+  {% include "components/captcha_field.html" %}
+  <button type="submit" class="cs-btn cs-btn--primary cs-btn--lg cs-btn--block">
+    <span x-text="ctaFor(org)">Get my offer</span> {% icon "arrow-right" size=16 %}
+  </button>
+  {% if popup.privacy_note %}<p class="cs-form-note" style="margin-top:2px;">{{ popup.privacy_note }}</p>{% endif %}
+</div>

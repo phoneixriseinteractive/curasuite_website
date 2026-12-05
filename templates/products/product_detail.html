@@ -9,149 +9,135 @@
 {% block og_description %}{% if seo %}{{ seo.get_og_description }}{% else %}{{ product.short_description }}{% endif %}{% endblock %}
 
 {% block content %}
+{% if product.slug == "curaos" %}{% include "components/sections/hero.html" with visual="curaos" explore_url="#modules" explore_label="Explore all modules" %}
+{% elif product.slug == "curalabs" %}{% include "components/sections/hero.html" with visual="curalabs" explore_url="#modules" explore_label="Explore all modules" %}
+{% else %}{% include "components/sections/hero.html" with visual="doctors" explore_url="#pricing" explore_label="See pricing" %}{% endif %}
 
-{# ── Hero ─────────────────────────────────────────────────────────────────── #}
-<section class="section-lg" style="background: linear-gradient(135deg, {{ product.color }}15 0%, var(--color-white) 100%);">
-  <div class="container">
-    <div class="split-even" style="gap: var(--space-16);">
-      <div>
-        <p style="color: {{ product.color }}; font-weight: var(--font-semi); font-size: var(--text-sm); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: var(--space-4);">{{ product.name }}</p>
-        <h1 style="margin-bottom: var(--space-6);">{{ product.tagline }}</h1>
-        <p style="font-size: var(--text-lg); color: var(--text-secondary); margin-bottom: var(--space-8);">{{ product.short_description }}</p>
-        <div style="display: flex; gap: var(--space-4); flex-wrap: wrap;">
-          <a href="/contact/" class="btn btn-primary" style="background: {{ product.color }}; border-color: {{ product.color }};">Book Free Demo</a>
-          <a href="/pricing/" class="btn btn-secondary" style="border-color: {{ product.color }}; color: {{ product.color }};">View Pricing</a>
+<!-- ═══ EVERYTHING YOU NEED ═══════════════════════════════════════════════ -->
+<section class="cs-section cs-section--tint">
+  <div class="cs-container cs-split">
+    <div>
+      <div class="cs-head cs-head--left" data-reveal style="margin-bottom:28px;">
+        <span class="cs-eyebrow">Everything you need</span>
+        <h2>{{ overview.title|default:"Powerful features built for healthcare professionals" }}</h2>
+        <p>{{ overview.lead|default:product.long_description|default:product.short_description }}</p>
+      </div>
+      {% if overview.points %}
+      <div class="cs-points">
+        {% for pt in overview.points %}
+        <div class="cs-point" data-reveal style="--d:{% widthratio forloop.counter0 1 12 %}0ms;">
+          <span class="cs-icon-tile{% if forloop.counter|divisibleby:2 %} cs-icon-tile--mint{% endif %}">{% icon pt.icon size=22 stroke_width=1.75 %}</span>
+          <div><h3>{{ pt.title }}</h3><p>{{ pt.description }}</p></div>
         </div>
+        {% endfor %}
       </div>
-      <div>
-        {% if product.slug == "curacms" %}
-          {% include "products/partials/hero_showcase_curacms.html" %}
-        {% elif product.slug == "curalabs" %}
-          {% include "products/partials/hero_showcase_curalabs.html" %}
-        {% elif product.slug == "curaos" %}
-          {% include "products/partials/hero_showcase_curaos.html" %}
-        {% elif product.hero_image %}
-          <img src="{{ product.hero_image.url }}" alt="{{ product.name }} dashboard" style="border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);" loading="lazy">
-        {% else %}
-          <div style="aspect-ratio: 16/10; background: {{ product.color }}10; border-radius: var(--radius-xl); border: 2px dashed {{ product.color }}40; display: flex; align-items: center; justify-content: center;">
-            <p style="color: {{ product.color }}60;">Screenshot coming soon</p>
-          </div>
-        {% endif %}
-      </div>
+      {% else %}
+      <ul class="cs-checks cs-checks--2">
+        {% for f in features %}<li><span>{% icon "check" size=13 stroke_width=3 %}</span>{{ f.title }}</li>{% endfor %}
+      </ul>
+      {% endif %}
     </div>
+    <div data-reveal>{% include "components/sections/player.html" with flow=flow url=product.slug|add:".curasuite.app" %}</div>
   </div>
 </section>
 
-{# ── Features ─────────────────────────────────────────────────────────────── #}
-{% if features %}
-<section class="section" id="features">
-  <div class="container">
-    <div class="text-center" style="margin-bottom: var(--space-12);">
-      {% if product.slug == "curacms" %}
-      <h2>Everything a Doctor’s Website Needs, in One Platform</h2>
-      <p style="font-size: var(--text-lg); color: var(--text-secondary); margin-top: var(--space-4);">Website, appointment booking, patient CRM, blog and SEO — built for Indian doctors and clinics.</p>
-      {% else %}
-      <h2>Everything You Need</h2>
-      <p style="font-size: var(--text-lg); color: var(--text-secondary); margin-top: var(--space-4);">Powerful features built for healthcare professionals.</p>
-      {% endif %}
+<!-- ═══ AI FEATURES ═══════════════════════════════════════════════════════ -->
+{% if ai_features %}
+<section class="cs-section">
+  <div class="cs-container">
+    <div class="cs-head" data-reveal>
+      <span class="cs-eyebrow">{% icon "sparkles" size=14 %} AI features</span>
+      <h2>{{ ai_features.title }}</h2>
+      <p>{{ ai_features.lead }}</p>
     </div>
-    <div class="grid grid-3">
-      {% for feature in features %}
-      <div class="card feature-card {% if feature.is_highlighted %}highlighted{% endif %}" style="--accent: {{ product.color }};{% if feature.is_highlighted %} border-color: {{ product.color }}; box-shadow: 0 0 0 1px {{ product.color }}40;{% endif %}">
-        <div class="feature-icon">{% icon feature.icon_name size=24 stroke_width=1.75 %}</div>
-        <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-2);">{{ feature.title }}</h3>
-        <p style="color: var(--text-secondary); font-size: var(--text-sm);">{{ feature.description }}</p>
+    <div class="cs-ai">
+      {% for a in ai_features.items %}
+      <div class="cs-ai__card" data-reveal style="--d:{% widthratio forloop.counter0 1 12 %}0ms;">
+        <span class="cs-icon-tile cs-icon-tile--brand">{% icon a.icon size=24 stroke_width=1.75 %}</span>
+        <span class="cs-ai__tag">{% if a.icon == "mic" %}<span class="cs-wave"><i></i><i></i><i></i><i></i></span>{% endif %}{{ a.tag }}</span>
+        <h3>{{ a.title }}</h3>
+        <p>{{ a.description }}</p>
+        <div class="cs-ai__demo">
+          <span class="cs-ai__demo-head">{% icon "sparkles" size=13 %} CuraSuite AI · example output</span>
+          <ul style="display:grid;gap:8px;">
+            {% for line in a.demo %}<li style="--d:{% widthratio forloop.counter 1 4 %}00ms;">{{ line }}</li>{% endfor %}
+          </ul>
+        </div>
       </div>
       {% endfor %}
     </div>
   </div>
 </section>
 {% endif %}
+
+<!-- ═══ UNLIMITED STAFF ACCESS ════════════════════════════════════════════ -->
+{% if roles %}
+<section class="cs-section cs-section--tight">
+  <div class="cs-container">
+    <div class="cs-roles" data-reveal>
+      <span class="cs-eyebrow cs-eyebrow--dark">Unlimited access</span>
+      <h2>{{ roles.title }}</h2>
+      <p class="cs-roles__lead">{{ roles.lead }}</p>
+      <div class="cs-roles__grid">
+        {% for r in roles.items %}
+        <div class="cs-role">
+          <span class="cs-icon-tile">{% icon r.icon size=20 stroke_width=1.75 %}</span>
+          <span><strong>{{ r.title }}</strong><small>{{ r.description }}</small></span>
+        </div>
+        {% endfor %}
+      </div>
+      <span class="cs-roles__unlimited">{% icon "infinity" size=18 %} No per-user fees — add as many staff as you need</span>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══ ALL MODULES ═══════════════════════════════════════════════════════ -->
+<section class="cs-section" id="modules">
+  <div class="cs-container">
+    <div class="cs-head" data-reveal>
+      <span class="cs-eyebrow cs-eyebrow--mint">All modules</span>
+      <h2>Every module in {{ product.name }}</h2>
+      <p>Switch on what you need today and grow into the rest — all included in your plan.</p>
+    </div>
+    <div class="cs-modules">
+      {% if modules %}
+        {% for m in modules %}
+        <div class="cs-module" data-reveal style="--d:{% widthratio forloop.counter0 1 4 %}0ms;">
+          <span class="cs-icon-tile{% cycle '' ' cs-icon-tile--mint' %}">{% icon m.icon size=20 stroke_width=1.75 %}</span>
+          <div><h3>{{ m.title }}</h3><p>{{ m.description }}</p></div>
+        </div>
+        {% endfor %}
+      {% else %}
+        {% for f in features %}
+        <div class="cs-module" data-reveal>
+          <span class="cs-icon-tile{% cycle '' ' cs-icon-tile--mint' %}">{% icon f.icon_name size=20 stroke_width=1.75 %}</span>
+          <div><h3>{{ f.title }}</h3><p>{{ f.description|truncatechars:110 }}</p></div>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</section>
 
 {% if product.slug == "curacms" %}{% include "products/partials/curacms_sections.html" %}{% endif %}
 
-{# ── Pricing ──────────────────────────────────────────────────────────────── #}
+<!-- ═══ PRICING ═══════════════════════════════════════════════════════════ -->
 {% if pricing_tiers %}
-<section class="section" id="pricing" style="background: var(--surface-card);">
-  <div class="container">
-    <div class="text-center" style="margin-bottom: var(--space-12);">
-      <h2>Simple, Transparent Pricing</h2>
-      <p style="font-size: var(--text-lg); color: var(--text-secondary); margin-top: var(--space-4);">Choose the plan that fits your practice.</p>
+<section class="cs-section cs-section--tint" id="pricing">
+  <div class="cs-container">
+    <div class="cs-head" data-reveal>
+      <span class="cs-eyebrow">Pricing</span>
+      <h2>{{ product.name }} plans</h2>
+      <p>Unlimited staff logins, setup and training on every plan. No hidden fees.</p>
     </div>
-    <div class="grid grid-3">
-      {% for tier in pricing_tiers %}
-      <div class="card" style="{% if tier.is_featured %}border-color: {{ product.color }}; border-width: 2px; position: relative;{% endif %}">
-        {% if tier.is_featured %}
-        <div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: {{ product.color }}; color: white; font-size: var(--text-xs); font-weight: var(--font-semi); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full);">
-          Most Popular
-        </div>
-        {% endif %}
-        <h3 style="font-size: var(--text-xl); margin-bottom: var(--space-2);">{{ tier.tier_name }}</h3>
-        <div style="margin-bottom: var(--space-4);">
-          {% if tier.has_discount %}<div style="font-size: var(--text-sm); color: var(--text-muted); text-decoration: line-through;">{{ tier.formatted_original_price }}</div>{% endif %}
-          <span style="font-size: var(--text-4xl); font-weight: var(--font-bold); color: {{ product.color }};">{{ tier.formatted_price }}</span>
-          {% if tier.price %}<span style="color: var(--text-muted); font-size: var(--text-sm);">{% if tier.plus_gst %} + GST{% endif %}{% if tier.period_label %} / {{ tier.period_label }}{% endif %}</span>{% endif %}
-          {% if tier.has_discount %}<div style="font-size: var(--text-sm); font-weight: var(--font-semi); color: {{ product.color }}; margin-top: var(--space-1);">Save {{ tier.savings_percent }}%</div>{% endif %}
-        </div>
-        {% if tier.description %}<p style="color: var(--text-secondary); font-size: var(--text-sm); margin-bottom: var(--space-4);">{{ tier.description }}</p>{% endif %}
-        {% if tier.features_list %}
-        <ul style="margin-bottom: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2);">
-          {% for feature in tier.features_list %}
-          <li style="display: flex; gap: var(--space-2); font-size: var(--text-sm);">
-            <span style="color: {{ product.color }};">✓</span> {{ feature }}
-          </li>
-          {% endfor %}
-        </ul>
-        {% endif %}
-        <a href="{% if tier.cta_url %}{{ tier.cta_url }}{% else %}/contact/{% endif %}" class="btn {% if tier.is_featured %}btn-primary{% else %}btn-secondary{% endif %}" style="width: 100%; justify-content: center; {% if tier.is_featured %}background: {{ product.color }}; border-color: {{ product.color }};{% else %}border-color: {{ product.color }}; color: {{ product.color }};{% endif %}">
-          {{ tier.cta_text }}
-        </a>
-      </div>
-      {% endfor %}
-    </div>
+    {% include "components/sections/plans.html" %}
+    <p style="text-align:center;margin-top:28px;"><a href="/pricing/" class="cs-link">See full pricing &amp; what's included {% icon "arrow-right" size=16 %}</a></p>
   </div>
 </section>
 {% endif %}
 
-{# ── FAQs ─────────────────────────────────────────────────────────────────── #}
-{% if faqs %}
-<section class="section" id="faqs">
-  <div class="container" style="max-width: 800px;">
-    <div class="text-center" style="margin-bottom: var(--space-12);">
-      <h2>Frequently Asked Questions</h2>
-    </div>
-    <div x-data="{ open: null }">
-      {% for faq in faqs %}
-      <div style="border-bottom: 1px solid var(--border-default);">
-        <button
-          @click="open = open === {{ forloop.counter }} ? null : {{ forloop.counter }}"
-          style="width: 100%; text-align: left; padding: var(--space-5) 0; display: flex; justify-content: space-between; align-items: center; background: none; border: none; cursor: pointer; font-size: var(--text-base); font-weight: var(--font-medium); color: var(--text-primary);"
-          :aria-expanded="open === {{ forloop.counter }}"
-        >
-          {{ faq.question }}
-          <span x-text="open === {{ forloop.counter }} ? '−' : '+'" style="color: {{ product.color }}; font-size: var(--text-xl); flex-shrink: 0; margin-left: var(--space-4);"></span>
-        </button>
-        <div x-show="open === {{ forloop.counter }}" x-collapse style="padding-bottom: var(--space-5); color: var(--text-secondary); line-height: var(--leading-relaxed);">
-          {{ faq.answer }}
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
-{# ── CTA ──────────────────────────────────────────────────────────────────── #}
-<section class="section" style="background: {{ product.color }}; color: white;">
-  <div class="container text-center">
-    <h2 style="color: white; margin-bottom: var(--space-4);">Ready to Get Started?</h2>
-    <p style="font-size: var(--text-lg); opacity: 0.9; margin-bottom: var(--space-8);">
-      Book a free demo and see {{ product.name }} in action.
-    </p>
-    <a href="/contact/" class="btn btn-lg" style="background: white; color: {{ product.color }}; border-color: white;">
-      Book Free Demo
-    </a>
-  </div>
-</section>
-
+{% include "components/sections/stats.html" %}
+{% if product.slug != "curacms" %}{% include "components/sections/testimonials.html" %}{% endif %}
+{% include "components/sections/faq.html" with faqs=faqs title=product.name|add:" — frequently asked questions" tint=True %}
 {% endblock %}

@@ -1,49 +1,52 @@
 """CuraSuite — Pages Views"""
 from django.http import Http404
 from django.shortcuts import render
+
 from apps.seo.selectors import get_seo_for_object
+
+from . import content
 from .selectors import get_home_page, get_page_by_slug
+
+# The two flagship products, in display order, shown across home/about/pricing.
+FLAGSHIP = ["curaos", "curalabs"]
+
+
+def _flagship_products() -> list:
+    """CuraOS + CuraLabs with pricing, each with its screen tour attached."""
+    from apps.products.content import PRODUCT_FLOWS
+    from apps.products.selectors import get_products_with_pricing
+
+    products = get_products_with_pricing(FLAGSHIP)
+    ordered = [products[s] for s in FLAGSHIP if s in products]
+    for p in ordered:
+        p.flow = PRODUCT_FLOWS.get(p.slug, [])
+    return ordered
 
 
 def home(request):
-    from apps.products.selectors import get_products_with_pricing
-    from apps.settings_app.models import Testimonial
     from apps.blogs.selectors import get_published_blogs
+    from apps.products.content import JOURNEYS
+    from apps.settings_app.selectors import get_testimonials
 
-    page = get_home_page()
-
-    steps = [
-        {"title": "Book a Demo",             "description": "Schedule a free consultation with our team to understand your requirements."},
-        {"title": "Configure Your Product",  "description": "We set up and customise the platform for your specialty and workflow."},
-        {"title": "Go Live",                 "description": "Your website or system goes live within 7–14 days — fully ready for patients."},
-        {"title": "Ongoing Support",         "description": "Our team supports you every step of the way with training and updates."},
-    ]
-
-    trust_badges = [
-        "Healthcare-focused",
-        "Secure infrastructure",
-        "Fast implementation",
-        "Responsive support",
-        "Scalable architecture",
-    ]
-
+    context = {
+        "page": get_home_page(),
+        "hero": content.HOME_HERO,
+        "why": content.WHY,
+        "demo_steps": content.DEMO_STEPS,
+        "journeys": [JOURNEYS["curaos"], JOURNEYS["curalabs"]],
+        "stats": content.STATS,
+        "platforms": content.PLATFORMS,
+        "showcase_products": [],
+        "testimonials": [],
+        "recent_blogs": [],
+    }
     try:
-        products     = get_products_with_pricing(["curaos", "curacms", "curalabs"])
-        testimonials = Testimonial.objects.filter(status="approved", is_featured=True).order_by("sort_order")[:6]
-        recent_blogs = get_published_blogs(limit=3)
+        context["showcase_products"] = _flagship_products()
+        context["testimonials"] = get_testimonials(limit=8)
+        context["recent_blogs"] = get_published_blogs(limit=3)
     except Exception:
-        products     = {}
-        testimonials = []
-        recent_blogs = []
-
-    return render(request, "pages/home.html", {
-        "page":         page,
-        "products":     products,
-        "steps":        steps,
-        "trust_badges": trust_badges,
-        "testimonials": testimonials,
-        "recent_blogs": recent_blogs,
-    })
+        pass
+    return render(request, "pages/home.html", context)
 
 
 def page_detail(request, slug: str):
@@ -56,64 +59,56 @@ def page_detail(request, slug: str):
         "page":        page,
         "breadcrumbs": page.breadcrumbs,
         "seo":         seo,
+        "stats":       content.STATS,
     }
 
-    # Solutions pages are sales pages per audience: doctors/clinics (CuraOS + CuraCMS)
-    # or pathology labs (CuraLabs). Each renders its own template on top of solutions.html.
+    # Solutions pages are sales pages per audience: doctors/clinics/hospitals
+    # (CuraOS + CuraCMS) or pathology labs (CuraLabs).
     if page.template == "solutions" or slug.startswith("solutions/"):
-        if "labs" in slug:
-            audience, product_slugs, testimonial_products = "labs", ["curalabs"], ["CuraLabs"]
-        else:
-            audience, product_slugs, testimonial_products = "doctors", ["curaos", "curacms"], ["CuraOS", "CuraCMS"]
+        audience = "labs" if "labs" in slug else "doctors"
+        solution = content.SOLUTIONS[audience]
+        context.update({"audience": audience, "solution": solution, "hero": solution["hero"]})
         try:
-            from apps.products.selectors import get_products_with_pricing
-            from apps.settings_app.models import Testimonial
-            context["solution_products"] = get_products_with_pricing(product_slugs)
-            context["testimonials"] = Testimonial.objects.filter(
-                status="approved", is_featured=True, product__in=testimonial_products + [""]
-            ).order_by("sort_order")[:4]
+            from apps.products.content import PRODUCT_FLOWS
+            from apps.products.selectors import get_faqs_for_products, get_products_with_pricing
+            from apps.settings_app.selectors import get_global_faqs, get_testimonials
+
+            products = get_products_with_pricing(solution["products"])
+            ordered = [products[s] for s in solution["products"] if s in products]
+            for p in ordered:
+                p.flow = PRODUCT_FLOWS.get(p.slug, [])
+            context["solution_products"] = ordered
+            context["testimonials"] = get_testimonials([p.name for p in ordered], limit=6)
+            context["faqs"] = get_faqs_for_products(solution["products"], limit=6) + list(
+                get_global_faqs(["general"], limit=3)
+            )
         except Exception:
             pass
-        return render(request, f"pages/solutions_{audience}.html", context)
+        return render(request, "pages/solutions.html", context)
 
-    # About page gets extra context
     if page.template == "about" or slug == "about":
+        context.update({
+            "hero": content.ABOUT_HERO,
+            "story": content.ABOUT_STORY,
+            "values": content.VALUES,
+        })
         try:
-            from apps.products.selectors import get_products_with_pricing
-            from apps.settings_app.models import Testimonial
-            context["about_products"] = get_products_with_pricing(["curaos", "curacms", "curalabs"])
-            context["testimonials"] = Testimonial.objects.filter(
-                status="approved", is_featured=True
-            ).order_by("sort_order")[:6]
+            from apps.settings_app.selectors import get_testimonials
+
+            context["showcase_products"] = _flagship_products()
+            context["testimonials"] = get_testimonials(limit=8)
         except Exception:
             pass
 
-    # Pricing page gets extra context
     if page.page_type == "pricing" or slug == "pricing":
+        context.update({"hero": content.PRICING_HERO, "included_items": content.INCLUDED_ITEMS})
         try:
             from apps.products.selectors import get_products_with_pricing
-            from apps.settings_app.models import GlobalFAQ
-            # Grouped the same way as the Solutions menu.
-            products = get_products_with_pricing(["curaos", "curacms", "curalabs"])
-            context["product_groups"] = [
-                {"id": "doctors", "title": "For Doctors & Clinics",
-                 "products": [products[s] for s in ("curaos", "curacms") if s in products]},
-                {"id": "labs", "title": "For Pathology Labs",
-                 "products": [products[s] for s in ("curalabs",) if s in products]},
-            ]
-            context["pricing_faqs"] = GlobalFAQ.objects.filter(
-                category="pricing", is_active=True
-            ).order_by("sort_order")
-            context["included_items"] = [
-                {"icon": "rocket", "title": "Free Setup",          "description": "Our team sets up everything within 48 hours of signup."},
-                {"icon": "graduation-cap", "title": "Training Included",   "description": "Live training session for you and your staff."},
-                {"icon": "lock", "title": "SSL Certificate",     "description": "HTTPS encryption on all plans at no extra cost."},
-                {"icon": "database", "title": "Daily Backups",       "description": "Your data is automatically backed up every day."},
-                {"icon": "mail", "title": "Email Support",       "description": "Responsive email support during business hours."},
-                {"icon": "smartphone", "title": "Mobile-Ready",        "description": "Works perfectly on all devices from day one."},
-                {"icon": "refresh-cw", "title": "Free Updates",        "description": "All product updates and new features at no charge."},
-                {"icon": "bar-chart", "title": "Analytics Ready",     "description": "GA4, GTM, Meta Pixel integrations pre-configured."},
-            ]
+            from apps.settings_app.selectors import get_global_faqs
+
+            context["pricing_products"] = _flagship_products()
+            context["website_addon"] = get_products_with_pricing(["curacms"]).get("curacms")
+            context["pricing_faqs"] = get_global_faqs(["pricing", "general"])
         except Exception:
             pass
 

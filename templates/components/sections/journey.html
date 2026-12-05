@@ -1,0 +1,55 @@
+{% load static icons %}
+{# Animated user journey (auto-playing steps + phone mock). Params: journey (dict), flip (bool), tint (bool) #}
+{% if journey %}
+<section class="cs-section{% if tint %} cs-section--tint{% endif %}">
+  <div class="cs-container">
+    <div class="cs-journey{% if flip %} cs-journey--flip{% endif %}" x-data="sequence({{ journey.steps|length }}, 3200)"
+         @mouseenter="hold(true)" @mouseleave="hold(false)">
+      <div>
+        <div class="cs-head cs-head--left" data-reveal style="margin-bottom:28px;">
+          <span class="cs-eyebrow{% if flip %} cs-eyebrow--mint{% endif %}">{{ journey.eyebrow }}</span>
+          <h2>{{ journey.title }}</h2>
+          <p>{{ journey.lead }}</p>
+        </div>
+        <div class="cs-journey__list" :style="'--p:' + progress">
+          <span class="cs-journey__fill" aria-hidden="true"></span>
+          {% for s in journey.steps %}
+          <button type="button" class="cs-jstep{% if forloop.first %} is-on{% endif %}" @click="go({{ forloop.counter0 }})"
+                  :class="{ 'is-on': i === {{ forloop.counter0 }}, 'is-done': i > {{ forloop.counter0 }} }">
+            <span class="cs-jstep__dot">{% icon s.icon size=22 stroke_width=1.75 %}</span>
+            <span class="cs-jstep__body">
+              <span class="cs-jstep__role">Step {{ forloop.counter }} · {{ s.role }}</span>
+              <span class="cs-jstep__title">{{ s.title }}</span>
+              <span class="cs-jstep__desc">{{ s.description }}</span>
+            </span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      <div data-reveal aria-hidden="true">
+        <div class="cs-phone">
+          <div class="cs-phone__notch"></div>
+          <div class="cs-phone__screen">
+            <div class="cs-phone__app">
+              <img src="{% static 'img/brand/curasuite-app-icon.svg' %}" alt="" width="34" height="34">
+              <span><strong>{% if flip %}CuraLabs{% else %}CuraOS{% endif %}</strong><small>Live patient journey</small></span>
+            </div>
+            {% for s in journey.steps %}
+            <div class="cs-phone__card{% if forloop.first %} is-on{% endif %}" :class="{ 'is-on': i === {{ forloop.counter0 }} }">
+              <span class="cs-icon-tile{% if forloop.counter|divisibleby:2 %} cs-icon-tile--mint{% else %} cs-icon-tile--brand{% endif %}">{% icon s.icon size=22 %}</span>
+              <small>{{ s.role }}</small>
+              <strong>{{ s.title }}</strong>
+              <p>{{ s.description }}</p>
+            </div>
+            {% endfor %}
+            <div class="cs-phone__toast">{% icon "check" size=16 stroke_width=3 %}<span x-text="'Step ' + (i + 1) + ' of ' + n + ' complete'">Step 1 of {{ journey.steps|length }} complete</span></div>
+            <div class="cs-phone__progress">
+              {% for s in journey.steps %}<i :class="{ 'is-done': i >= {{ forloop.counter0 }} }"{% if forloop.first %} class="is-done"{% endif %}></i>{% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}

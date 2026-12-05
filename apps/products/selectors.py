@@ -67,3 +67,11 @@ def get_products_with_pricing(slugs: list[str]) -> dict[str, Product]:
         Prefetch("features", queryset=ProductFeature.objects.order_by("sort_order")),
     )
     return {p.slug: p for p in products}
+
+
+def get_faqs_for_products(slugs: list[str], limit: int = 8) -> list[ProductFAQ]:
+    """FAQs of the given products (in the order of ``slugs``), for solutions pages."""
+    published = Product.objects.filter(slug__in=slugs)  # manager = published + active only
+    faqs = ProductFAQ.objects.filter(product__in=published).select_related("product")
+    ordered = sorted(faqs, key=lambda f: (slugs.index(f.product.slug), f.sort_order))
+    return ordered[:limit]

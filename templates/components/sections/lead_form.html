@@ -1,0 +1,45 @@
+{% load icons %}
+{# Free demo + lead form (posts to crm:demo_htmx). Params: title (HTML), product_interest (list of (value,label)), org_placeholder #}
+<section class="cs-section" id="demo">
+  <div class="cs-container">
+    <div class="cs-lead" data-reveal>
+      <div class="cs-lead__aside">
+        <span class="cs-eyebrow cs-eyebrow--dark">Free demo</span>
+        <h2>{{ title|default:"See CuraSuite in action"|safe }}</h2>
+        <p>A 30-minute live walkthrough with a product specialist, tailored to how your team works. No slides — just the real software.</p>
+        <ul>
+          <li><span>{% icon "check" size=16 stroke_width=3 %}</span>Free, no-obligation demo</li>
+          <li><span>{% icon "users" size=16 %}</span>Bring your whole team</li>
+          <li><span>{% icon "rocket" size=16 %}</span>Go live in 7–14 days if you love it</li>
+          <li><span>{% icon "headphones" size=16 %}</span>Response within 1 business day</li>
+        </ul>
+      </div>
+      <div class="cs-lead__form">
+        <h3 style="font-size:24px;margin-bottom:6px;">Book your free demo</h3>
+        <p style="color:var(--ink-3);font-size:15px;margin-bottom:24px;">Tell us a little about you and we'll call to fix a time.</p>
+        <form method="post" action="/contact/" hx-post="{% url 'crm:demo_htmx' %}" hx-target="#lead-form-wrap" hx-swap="innerHTML"
+              data-gtm-event="main_site_form" data-gtm-form-name="main_site_contact">
+          {% csrf_token %}
+          <div id="lead-form-wrap">
+            <div class="cs-form-grid">
+              <div class="cs-field"><label for="lf-name">Full name *</label><input id="lf-name" class="cs-input" type="text" name="full_name" required autocomplete="name" placeholder="Dr. Ananya Rao"></div>
+              <div class="cs-field"><label for="lf-phone">Phone</label><input id="lf-phone" class="cs-input" type="tel" name="phone" autocomplete="tel" placeholder="+91 98xxx xxxxx"></div>
+              <div class="cs-field cs-span-2"><label for="lf-email">Email *</label><input id="lf-email" class="cs-input" type="email" name="email" required autocomplete="email" placeholder="you@clinic.in"></div>
+              <div class="cs-field"><label for="lf-org">{{ org_placeholder|default:"Organisation" }}</label><input id="lf-org" class="cs-input" type="text" name="organization" placeholder="{{ org_placeholder|default:'Organisation' }}"></div>
+              <div class="cs-field"><label for="lf-city">City</label><input id="lf-city" class="cs-input" type="text" name="city" autocomplete="address-level2" placeholder="Pune"></div>
+              <div class="cs-field cs-span-2"><label for="lf-product">I'm interested in</label>
+                <select id="lf-product" class="cs-input" name="product_interest">
+                  {% for value, label in product_interest %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                </select>
+              </div>
+              <input type="hidden" name="source" value="solutions_page">
+              <div class="cs-span-2">{% include "components/captcha_field.html" %}</div>
+              <div class="cs-span-2"><button type="submit" class="cs-btn cs-btn--primary cs-btn--lg cs-btn--block">Request free demo {% icon "arrow-right" size=16 %}</button></div>
+            </div>
+          </div>
+        </form>
+        <p class="cs-form-note">No credit card required · We never share your details</p>
+      </div>
+    </div>
+  </div>
+</section>

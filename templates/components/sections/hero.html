@@ -1,0 +1,100 @@
+{% load static icons %}
+{% comment %}
+Animated hero. Context: `hero` dict (eyebrow, title [trusted HTML from content.py], lead [HTML], badges).
+Params: visual = "suite" | "curaos" | "curalabs" | "doctors" | "center" (no visual, centred, floating icons)
+        explore_url (default /products/), explore_label (default "Explore Products")
+{% endcomment %}
+<section class="cs-hero{% if visual == 'center' %} cs-hero--center{% endif %}">
+  {% if visual == "center" %}
+  <div class="cs-floaters" aria-hidden="true">
+    <span>{% icon "stethoscope" size=24 %}</span><span>{% icon "flask" size=24 %}</span>
+    <span>{% icon "sparkles" size=24 %}</span><span>{% icon "shield-check" size=24 %}</span>
+  </div>
+  {% endif %}
+  <div class="cs-container cs-hero__grid">
+    <div class="cs-hero__copy">
+      <span class="cs-eyebrow">{{ hero.eyebrow }}</span>
+      <h1>{{ hero.title|safe }}</h1>
+      <p class="cs-hero__lead">{{ hero.lead|safe }}</p>
+      <div class="cs-hero__actions">
+        <a href="/contact/" class="cs-btn cs-btn--primary cs-btn--lg">Book Free Demo <span class="cs-btn__dot">{% icon "arrow-right" size=14 stroke_width=2.5 %}</span></a>
+        <a href="{{ explore_url|default:'/products/' }}" class="cs-btn cs-btn--outline cs-btn--lg">{{ explore_label|default:"Explore Products" }}</a>
+      </div>
+      {% if hero.badges %}
+      <ul class="cs-hero__badges">
+        {% for b in hero.badges %}<li><span>{% icon "check" size=13 stroke_width=3 %}</span>{{ b }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+
+    {% if visual != "center" %}
+    <div class="cs-stage" aria-hidden="true">
+      <div class="cs-stage__orb"></div>
+      <div class="cs-stage__ring"></div>
+
+      {% if visual == "curaos" %}
+      <div class="cs-window cs-window--main" style="right:4%;">
+        <div class="cs-window__bar"><i></i><i></i><i></i><b>app.curasuite.app/curaos</b></div>
+        <div class="cs-screens">
+          <img class="is-on" src="{% static 'img/CuraOS/Hero/cura-os-dashboard.webp' %}" width="840" height="693" alt="" fetchpriority="high">
+          <img src="{% static 'img/CuraOS/Hero/cura-os-appointments.webp' %}" width="840" height="693" alt="" loading="lazy">
+          <img src="{% static 'img/CuraOS/Hero/cura-os-opd-billing.webp' %}" width="844" height="685" alt="" loading="lazy">
+        </div>
+      </div>
+      <div class="cs-chip cs-chip--1"><span class="cs-chip__icon cs-chip__icon--brand">{% icon "user-check" size=18 %}</span><span><strong>Token #24 · Now consulting</strong><small>Dr. Mehta · Room 2</small></span></div>
+      <div class="cs-chip cs-chip--2"><span class="cs-chip__icon">{% icon "link" size=18 %}</span><span><strong>ABHA linked</strong><small>ABDM health record shared</small></span></div>
+      <div class="cs-chip cs-chip--3"><span class="cs-chip__icon cs-chip__icon--lilac">{% icon "sparkles" size=18 %}</span><span><strong>AI report summary</strong><small><span class="cs-wave"><i></i><i></i><i></i><i></i></span> Voice + text ready</small></span></div>
+      <div class="cs-chip cs-chip--4"><span class="cs-chip__icon">{% icon "package" size=18 %}</span><span><strong>3 medicines low</strong><small>Reorder list generated</small></span></div>
+
+      {% elif visual == "curalabs" %}
+      <div class="cs-window cs-window--main" style="right:0;top:14%;">
+        <div class="cs-window__bar"><i></i><i></i><i></i><b>yourlab.in</b></div>
+        <div class="cs-screens">
+          <img class="is-on" src="{% static 'img/CuraLabs/Hero/cura-labs-website.webp' %}" width="1908" height="886" alt="" fetchpriority="high">
+          <img src="{% static 'img/CuraLabs/Hero/cura-labs-booking.webp' %}" width="1843" height="946" alt="" loading="lazy">
+          <img src="{% static 'img/CuraLabs/Hero/cura-labs-dashboard.webp' %}" width="1896" height="876" alt="" loading="lazy">
+        </div>
+      </div>
+      <div class="cs-chip cs-chip--1"><span class="cs-chip__icon cs-chip__icon--brand">{% icon "home" size=18 %}</span><span><strong>Home collection booked</strong><small>Tomorrow · 7:30 AM</small></span></div>
+      <div class="cs-chip cs-chip--2" style="top:auto;bottom:30%;"><span class="cs-chip__icon">{% icon "send" size=18 %}</span><span><strong>Report ready <span class="cs-pulse"></span></strong><small>Sent on WhatsApp</small></span></div>
+      <div class="cs-chip cs-chip--3"><span class="cs-chip__icon cs-chip__icon--lilac">{% icon "sparkles" size=18 %}</span><span><strong>AI summary attached</strong><small>Explained in plain language</small></span></div>
+      <div class="cs-chip cs-chip--4"><span class="cs-chip__icon">{% icon "layers" size=18 %}</span><span><strong>4 branches · 1 dashboard</strong><small>Franchise-grade standard</small></span></div>
+
+      {% elif visual == "doctors" %}
+      <div class="cs-window cs-window--main">
+        <div class="cs-window__bar"><i></i><i></i><i></i><b>app.curasuite.app/curaos</b></div>
+        <div class="cs-screens">
+          <img class="is-on" src="{% static 'img/CuraOS/Hero/cura-os-dashboard.webp' %}" width="840" height="693" alt="" fetchpriority="high">
+          <img src="{% static 'img/CuraOS/Hero/cura-os-opd-billing.webp' %}" width="844" height="685" alt="" loading="lazy">
+        </div>
+      </div>
+      <div class="cs-window cs-window--back">
+        <div class="cs-window__bar"><i></i><i></i><i></i><b>drmehtaclinic.in</b></div>
+        <img src="{% static 'img/CuraCms/Hero/cura-cms-website.webp' %}" width="723" height="442" alt="" loading="lazy">
+      </div>
+      <div class="cs-chip cs-chip--1"><span class="cs-chip__icon cs-chip__icon--brand">{% icon "calendar" size=18 %}</span><span><strong>New online booking</strong><small>From your website · 10:30 AM</small></span></div>
+      <div class="cs-chip cs-chip--2"><span class="cs-chip__icon">{% icon "link" size=18 %}</span><span><strong>ABDM integrated</strong><small>ABHA created in seconds</small></span></div>
+
+      {% else %}{# suite #}
+      <div class="cs-window cs-window--main">
+        <div class="cs-window__bar"><i></i><i></i><i></i><b>CuraOS · Clinic dashboard</b></div>
+        <div class="cs-screens">
+          <img class="is-on" src="{% static 'img/CuraOS/Hero/cura-os-dashboard.webp' %}" width="840" height="693" alt="" fetchpriority="high">
+          <img src="{% static 'img/CuraOS/Hero/cura-os-appointments.webp' %}" width="840" height="693" alt="" loading="lazy">
+        </div>
+      </div>
+      <div class="cs-window cs-window--back">
+        <div class="cs-window__bar"><i></i><i></i><i></i><b>CuraLabs · Lab website</b></div>
+        <div class="cs-screens">
+          <img class="is-on" src="{% static 'img/CuraLabs/Hero/cura-labs-website.webp' %}" width="1908" height="886" alt="" loading="lazy">
+          <img src="{% static 'img/CuraLabs/Hero/cura-labs-booking.webp' %}" width="1843" height="946" alt="" loading="lazy">
+        </div>
+      </div>
+      <div class="cs-chip cs-chip--1"><span class="cs-chip__icon cs-chip__icon--brand">{% icon "link" size=18 %}</span><span><strong>ABDM integrated</strong><small>ABHA linked · records shared</small></span></div>
+      <div class="cs-chip cs-chip--2"><span class="cs-chip__icon cs-chip__icon--lilac">{% icon "sparkles" size=18 %}</span><span><strong>AI report summary</strong><small><span class="cs-wave"><i></i><i></i><i></i><i></i></span> Voice + text</small></span></div>
+      <div class="cs-chip cs-chip--3" style="bottom:22%;"><span class="cs-chip__icon">{% icon "send" size=18 %}</span><span><strong>Report ready <span class="cs-pulse"></span></strong><small>Sent on WhatsApp</small></span></div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>

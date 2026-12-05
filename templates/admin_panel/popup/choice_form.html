@@ -1,0 +1,64 @@
+{% extends "admin_panel/base.html" %}
+{% block content %}
+<div class="adm-page-header">
+  <div><h1 class="adm-page-title">{{ action }} popup option</h1>
+    <div class="adm-breadcrumb"><a href="{% url 'admin_panel:popup_settings' %}">Lead Popup</a> › {{ action }} option</div></div>
+</div>
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="step" value="{{ step }}">
+  <div style="display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start;">
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="adm-card">
+        <div class="adm-card-header"><span class="adm-card-title">{% if step == "organisation" %}Question 1 · Organisation type{% else %}Question 2 · Number of locations{% endif %}</span></div>
+        <div class="adm-card-body">
+          <div class="adm-form-grid-2">
+            <div class="adm-form-group"><label class="adm-label">Label *</label><input type="text" name="label" class="adm-input" required maxlength="80" value="{{ choice.label|default:'' }}" placeholder="{% if step == 'organisation' %}Hospital{% else %}Multiple locations{% endif %}"></div>
+            <div class="adm-form-group"><label class="adm-label">Icon</label><input type="text" name="icon" class="adm-input" maxlength="40" value="{{ choice.icon|default:'building' }}">
+              <div style="font-size:11px;color:var(--adm-text-muted);margin-top:4px;">e.g. building, stethoscope, flask, test-tube, map-pin, layers, home, users</div></div>
+            <div class="adm-form-group adm-form-full"><label class="adm-label">Short description</label><input type="text" name="description" class="adm-input" maxlength="160" value="{{ choice.description|default:'' }}"></div>
+          </div>
+        </div>
+      </div>
+
+      {% if step == "organisation" %}
+      <div class="adm-card">
+        <div class="adm-card-header"><span class="adm-card-title">Step 3 · Offer shown for this choice</span></div>
+        <div class="adm-card-body">
+          <div class="adm-form-grid-2">
+            <div class="adm-form-group"><label class="adm-label">Type</label>
+              <select name="offer_type" class="adm-select">{% for v, l in offer_types %}<option value="{{ v }}" {% if choice.offer_type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+            <div class="adm-form-group"><label class="adm-label">Button text</label><input type="text" name="cta_label" class="adm-input" maxlength="60" value="{{ choice.cta_label|default:'Get my offer' }}"></div>
+            <div class="adm-form-group adm-form-full"><label class="adm-label">Heading</label><input type="text" name="offer_title" class="adm-input" maxlength="150" value="{{ choice.offer_title|default:'' }}" placeholder="Unlock your exclusive hospital offer"></div>
+            <div class="adm-form-group adm-form-full"><label class="adm-label">Description</label><textarea name="offer_description" class="adm-textarea" rows="3">{{ choice.offer_description|default:'' }}</textarea></div>
+            <div class="adm-form-group adm-form-full"><label class="adm-label">Thank-you message (after submit)</label><textarea name="success_message" class="adm-textarea" rows="2">{{ choice.success_message|default:'' }}</textarea></div>
+            <div class="adm-form-group adm-form-full"><label class="adm-label">Guide / resource link (optional)</label><input type="text" name="resource_url" class="adm-input" maxlength="300" value="{{ choice.resource_url|default:'' }}" placeholder="/media/guides/lab-growth-guide.pdf">
+              <div style="font-size:11px;color:var(--adm-text-muted);margin-top:4px;">If set, a “Download the guide” button appears after submitting. Upload the PDF in the Media library and paste its URL.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="adm-card">
+        <div class="adm-card-header"><span class="adm-card-title">CRM mapping</span></div>
+        <div class="adm-card-body">
+          <div class="adm-form-grid-2">
+            <div class="adm-form-group"><label class="adm-label">Lead business type</label>
+              <select name="lead_business_type" class="adm-select"><option value="">—</option>{% for v, l in business_types %}<option value="{{ v }}" {% if choice.lead_business_type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+            <div class="adm-form-group"><label class="adm-label">Product interest</label>
+              <select name="product_interest" class="adm-select"><option value="">—</option>{% for p in product_options %}<option value="{{ p }}" {% if choice.product_interest == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="adm-card">
+      <div class="adm-card-header"><span class="adm-card-title">Publish</span></div>
+      <div class="adm-card-body" style="display:flex;flex-direction:column;gap:12px;">
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;"><input type="checkbox" name="is_active" {% if not choice or choice.is_active %}checked{% endif %} style="accent-color:var(--adm-accent);"> Active (shown in popup)</label>
+        <div class="adm-form-group" style="margin-bottom:0;"><label class="adm-label">Sort order</label><input type="number" name="sort_order" min="0" class="adm-input" value="{{ choice.sort_order|default:0 }}"></div>
+        <button type="submit" class="adm-btn adm-btn-primary" style="width:100%;justify-content:center;">Save option</button>
+        <a href="{% url 'admin_panel:popup_settings' %}" class="adm-btn adm-btn-ghost" style="width:100%;justify-content:center;">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

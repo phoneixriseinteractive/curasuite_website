@@ -100,6 +100,12 @@ urlpatterns = [
     path("testimonials/create/",           views.testimonial_create,  name="testimonial_create"),
     path("testimonials/<uuid:pk>/edit/",   views.testimonial_edit,    name="testimonial_edit"),
 
+    # Lead popup
+    path("popup/",                        views.popup_settings,      name="popup_settings"),
+    path("popup/options/create/",         views.popup_choice_create, name="popup_choice_create"),
+    path("popup/options/<uuid:pk>/edit/", views.popup_choice_edit,   name="popup_choice_edit"),
+    path("popup/submissions/",            views.popup_submissions,   name="popup_submissions"),
+
     # Users
     path("users/",                 views.users_list,  name="users_list"),
     path("users/create/",          views.user_create, name="user_create"),

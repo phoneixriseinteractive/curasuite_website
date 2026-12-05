@@ -1,0 +1,26 @@
+{% load icons %}
+{# Pricing cards for one product. Param: product (with prefetched pricing_tiers) #}
+<div class="cs-plans">
+  {% for tier in product.pricing_tiers.all %}
+  <div class="cs-plan{% if tier.is_featured %} cs-plan--featured{% endif %}" data-reveal style="--d:{% widthratio forloop.counter0 1 12 %}0ms;">
+    {% if tier.is_featured %}<span class="cs-plan__ribbon">Most popular</span>{% endif %}
+    <div class="cs-plan__product">{{ product.name }}</div>
+    <h3>{{ tier.tier_name }}</h3>
+    <p class="cs-plan__desc">{{ tier.description|default:product.tagline }}</p>
+    <div class="cs-plan__price">
+      {% if tier.price %}
+        {% if tier.has_discount %}<del>{{ tier.formatted_original_price }}</del>{% endif %}
+        <strong>{{ tier.formatted_price }}</strong>{% if tier.period_label %}<em>/ {{ tier.period_label }}</em>{% endif %}
+      {% else %}
+        <strong style="font-size:34px;">Custom</strong>
+      {% endif %}
+    </div>
+    {% if tier.has_discount %}<span class="cs-plan__save">Save {{ tier.formatted_savings_amount }} ({{ tier.savings_percent }}%)</span>{% endif %}
+    <p class="cs-plan__gst">{% if tier.price %}{% if tier.plus_gst %}+ GST · {% endif %}Setup &amp; training included{% else %}Tailored for hospitals &amp; multi-branch groups{% endif %}</p>
+    <a href="{{ tier.cta_url|default:'/contact/' }}" class="cs-btn {% if tier.is_featured %}cs-btn--primary{% else %}cs-btn--outline{% endif %} cs-btn--block">{% if tier.price %}{{ tier.cta_text|default:"Get started" }}{% else %}Talk to sales{% endif %}</a>
+    <ul class="cs-plan__list">
+      {% for f in tier.features_list %}<li>{% icon "check" size=16 stroke_width=2.5 %}{{ f }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</div>

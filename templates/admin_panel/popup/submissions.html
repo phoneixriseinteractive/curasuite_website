@@ -1,0 +1,42 @@
+{% extends "admin_panel/base.html" %}
+{% block content %}
+<div class="adm-page-header">
+  <div><h1 class="adm-page-title">Popup Submissions</h1>
+    <div class="adm-breadcrumb"><a href="{% url 'admin_panel:popup_settings' %}">Lead Popup</a> › Submissions</div></div>
+</div>
+<form method="get" class="adm-card" style="padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+  <input type="search" name="q" class="adm-input" style="max-width:280px;" placeholder="Search name, email, phone" value="{{ search }}">
+  <select name="segment" class="adm-select" style="max-width:220px;"><option value="">All organisation types</option>{% for s in segments %}<option value="{{ s }}" {% if s == segment_filter %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <button type="submit" class="adm-btn adm-btn-secondary">Filter</button>
+</form>
+<div class="adm-card">
+  <div class="adm-table-wrap">
+    <table class="adm-table">
+      <thead><tr><th>Name</th><th>Organisation</th><th>Locations</th><th>Offer</th><th>Email</th><th>Phone</th><th>Page</th><th>Date</th></tr></thead>
+      <tbody>
+      {% for s in submissions %}
+      <tr>
+        <td style="font-weight:500;">{% if s.lead %}<a href="{% url 'admin_panel:crm_lead_detail' s.lead.pk %}">{{ s.full_name }}</a>{% else %}{{ s.full_name }}{% endif %}</td>
+        <td><span class="adm-badge adm-badge-blue">{{ s.organisation_label }}</span></td>
+        <td>{{ s.locations_label }}</td>
+        <td style="font-size:12px;color:var(--adm-text-secondary);">{{ s.offer_title|default:"—" }}</td>
+        <td><a href="mailto:{{ s.email }}">{{ s.email }}</a></td>
+        <td><a href="tel:{{ s.phone }}">{{ s.phone }}</a></td>
+        <td style="font-size:12px;color:var(--adm-text-muted);">{{ s.page_url|default:"—" }}</td>
+        <td style="font-size:12px;color:var(--adm-text-muted);white-space:nowrap;">{{ s.created_at|date:"d M Y, H:i" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="8">{% include "admin_panel/components/empty_state.html" with icon="🪟" title="No submissions found" %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if submissions.paginator.num_pages > 1 %}
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:13px;">
+    <span>Page {{ submissions.number }} of {{ submissions.paginator.num_pages }} · {{ submissions.paginator.count }} total</span>
+    <span style="display:flex;gap:6px;">
+      {% if submissions.has_previous %}<a class="adm-btn adm-btn-secondary" href="?page={{ submissions.previous_page_number }}&q={{ search|urlencode }}&segment={{ segment_filter|urlencode }}">← Prev</a>{% endif %}
+      {% if submissions.has_next %}<a class="adm-btn adm-btn-secondary" href="?page={{ submissions.next_page_number }}&q={{ search|urlencode }}&segment={{ segment_filter|urlencode }}">Next →</a>{% endif %}
+    </span>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

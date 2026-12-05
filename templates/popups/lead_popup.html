@@ -1,0 +1,92 @@
+{% load icons static %}
+{% comment %}
+Three-step lead popup (rendered by {% lead_popup %} in base.html; content from /manage/ → Lead Popup).
+Q1 organisation → Q2 locations → name/email/phone → offer or guide. Submits to popups:submit via HTMX.
+{% endcomment %}
+{% if data %}{% with popup=data.popup %}
+<div class="cs-popup" x-data="leadPopup({ delay: {{ popup.delay_seconds }}, days: {{ popup.reshow_after_days }}, ctas: { {% for c in data.organisations %}'{{ c.pk }}': '{{ c.cta_label|default:"Get my offer"|escapejs }}'{% if not forloop.last %}, {% endif %}{% endfor %} } })"
+     x-show="open" x-cloak @keydown.escape.window="open && close()" role="dialog" aria-modal="true" aria-labelledby="cs-popup-title">
+  <div class="cs-popup__backdrop" @click="close()" x-show="open" x-transition.opacity></div>
+  <div class="cs-popup__dialog" x-show="open" x-transition:enter="cs-pop-enter" x-transition:enter-start="cs-pop-from" x-transition:enter-end="cs-pop-to" x-ref="dialog">
+    <button type="button" class="cs-popup__close" @click="close()" aria-label="Close">{% icon "x" size=18 %}</button>
+
+    <aside class="cs-popup__aside" aria-hidden="true">
+      <img src="{% static 'img/brand/curasuite-logo-tagline-white.svg' %}" alt="" width="617" height="115" class="cs-popup__logo">
+      <div>
+        <p class="cs-popup__aside-title">Make your practice digital — the smart way.</p>
+        <ul>
+          <li>{% icon "check" size=15 stroke_width=3 %} ABDM integrated</li>
+          <li>{% icon "check" size=15 stroke_width=3 %} AI built in</li>
+          <li>{% icon "check" size=15 stroke_width=3 %} Free setup &amp; training</li>
+          <li>{% icon "check" size=15 stroke_width=3 %} Unlimited staff logins</li>
+        </ul>
+      </div>
+      <div class="cs-popup__steps">
+        <span :class="{ 'is-on': step >= 1 }"></span><span :class="{ 'is-on': step >= 2 }"></span><span :class="{ 'is-on': step >= 3 }"></span>
+      </div>
+    </aside>
+
+    <div class="cs-popup__main">
+      <div class="cs-popup__progress" x-show="!done"><span x-text="'Step ' + step + ' of 3'">Step 1 of 3</span><i><b :style="'width:' + (step / 3 * 100) + '%'"></b></i></div>
+
+      {# ── Step 1: organisation type ───────────────────────────────── #}
+      <section x-show="step === 1">
+        {% if popup.eyebrow %}<span class="cs-eyebrow">{{ popup.eyebrow }}</span>{% endif %}
+        <h2 id="cs-popup-title" class="cs-popup__title">{{ popup.step1_question }}</h2>
+        {% if popup.step1_subtitle %}<p class="cs-popup__sub">{{ popup.step1_subtitle }}</p>{% endif %}
+        <div class="cs-popup__options">
+          {% for c in data.organisations %}
+          <button type="button" class="cs-popup__opt" :class="{ 'is-on': org === '{{ c.pk }}' }" @click="pickOrg('{{ c.pk }}')">
+            <span class="cs-icon-tile{% cycle '' ' cs-icon-tile--mint' %}">{% icon c.icon size=24 stroke_width=1.75 %}</span>
+            <span><strong>{{ c.label }}</strong>{% if c.description %}<small>{{ c.description }}</small>{% endif %}</span>
+            <span class="cs-popup__radio"></span>
+          </button>
+          {% endfor %}
+        </div>
+      </section>
+
+      {# ── Step 2: number of locations ─────────────────────────────── #}
+      <section x-show="step === 2" x-cloak>
+        <h2 class="cs-popup__title">{{ popup.step2_question }}</h2>
+        {% if popup.step2_subtitle %}<p class="cs-popup__sub">{{ popup.step2_subtitle }}</p>{% endif %}
+        <div class="cs-popup__options cs-popup__options--2">
+          {% for c in data.locations %}
+          <button type="button" class="cs-popup__opt" :class="{ 'is-on': loc === '{{ c.pk }}' }" @click="loc = '{{ c.pk }}'">
+            <span class="cs-icon-tile{% cycle '' ' cs-icon-tile--mint' %}">{% icon c.icon size=24 stroke_width=1.75 %}</span>
+            <span><strong>{{ c.label }}</strong>{% if c.description %}<small>{{ c.description }}</small>{% endif %}</span>
+            <span class="cs-popup__radio"></span>
+          </button>
+          {% endfor %}
+        </div>
+        <div class="cs-popup__nav">
+          <button type="button" class="cs-btn cs-btn--outline" @click="step = 1">{% icon "chevron-left" size=16 %} Back</button>
+          <button type="button" class="cs-btn cs-btn--primary" :disabled="!loc" @click="step = 3">Confirm {% icon "arrow-right" size=16 %}</button>
+        </div>
+      </section>
+
+      {# ── Step 3: contact details → offer / guide ─────────────────── #}
+      <section x-show="step === 3" x-cloak>
+        <div x-show="!done">
+          {% for c in data.organisations %}
+          <div x-show="org === '{{ c.pk }}'"{% if not forloop.first %} x-cloak{% endif %}>
+            <span class="cs-eyebrow cs-eyebrow--mint">{% if c.offer_type == "guide" %}{% icon "file-text" size=13 %} Free guide{% else %}{% icon "gift" size=13 %} Exclusive offer{% endif %}</span>
+            <h2 class="cs-popup__title">{{ c.offer_title|default:"Get your exclusive offer" }}</h2>
+            {% if c.offer_description %}<p class="cs-popup__sub">{{ c.offer_description }}</p>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <form hx-post="{% url 'popups:submit' %}" hx-target="#cs-popup-fields" hx-swap="innerHTML"
+              @htmx:after-swap="if ($el.querySelector('[data-popup-done]')) finish()"
+              data-gtm-event="main_site_form" data-gtm-form-name="lead_popup">
+          {% csrf_token %}
+          <input type="hidden" name="organisation" :value="org">
+          <input type="hidden" name="locations" :value="loc">
+          <input type="hidden" name="page_url" :value="location.pathname">
+          <div id="cs-popup-fields">{% include "popups/partials/fields.html" %}</div>
+        </form>
+        <button type="button" class="cs-popup__back" x-show="!done" @click="step = 2">{% icon "chevron-left" size=14 %} Back</button>
+      </section>
+    </div>
+  </div>
+</div>
+{% endwith %}{% endif %}
