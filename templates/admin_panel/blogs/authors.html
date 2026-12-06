@@ -1,20 +1,24 @@
 {% extends "admin_panel/base.html" %}
+{% load admin_tags %}
 {% block content %}
 <div class="adm-page-header">
   <div>
     <h1 class="adm-page-title">Blog Authors</h1>
     <div class="adm-breadcrumb"><a href="{% url 'admin_panel:dashboard' %}">Dashboard</a> › <a href="{% url 'admin_panel:blogs_list' %}">Blog Posts</a> › Authors</div>
   </div>
-  <a href="{% url 'admin_panel:blog_author_create' %}" class="adm-btn adm-btn-primary">
-    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-    Add Author
-  </a>
+  {% blog_admin_nav "authors" %}
 </div>
 
 <div class="adm-card">
   <div class="adm-card-header">
     <span class="adm-card-title">All Authors</span>
-    <span style="font-size:12px;color:var(--adm-text-muted);">Shown in the byline and the "About the author" box on each post</span>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="font-size:12px;color:var(--adm-text-muted);">Shown in the byline and the "About the author" box on each post</span>
+      <a href="{% url 'admin_panel:blog_author_create' %}" class="adm-btn adm-btn-primary adm-btn-sm">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Author
+      </a>
+    </div>
   </div>
   <div class="adm-table-wrap">
     {% if authors %}

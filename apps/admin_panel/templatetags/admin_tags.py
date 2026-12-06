@@ -34,3 +34,11 @@ STATUS_BADGE_MAP = {
 def status_badge(status, label=None):
     color = STATUS_BADGE_MAP.get(status, "default")
     return {"color": color, "label": label or status.replace("_", " ").title()}
+
+
+@register.inclusion_tag("admin_panel/blogs/_nav.html")
+def blog_admin_nav(current=""):
+    """Shortcut buttons shared by every page of the blog module (posts, comments,
+    authors, categories & tags, new post). `current` marks the page being viewed."""
+    from apps.blogs.selectors import get_pending_comment_count
+    return {"current": current, "pending_comments": get_pending_comment_count()}

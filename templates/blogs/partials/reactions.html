@@ -1,0 +1,31 @@
+{% load icons %}
+{# Rating & likes box. Swapped in place by the like/rate endpoints. Params: blog, reaction (may be None) #}
+<section id="reactions" class="cs-bbox cs-react" aria-labelledby="react-title">
+  <div>
+    <h2 id="react-title" class="cs-bbox__title">Was this article helpful?</h2>
+    <p class="cs-react__sum">
+      {% if blog.rating_count %}<strong>{{ blog.rating_average }}</strong> out of 5 · {{ blog.rating_count }} rating{{ blog.rating_count|pluralize }}
+      {% else %}Be the first to rate this article.{% endif %}
+      · {{ blog.like_count }} like{{ blog.like_count|pluralize }}
+    </p>
+  </div>
+  <div class="cs-react__actions">
+    <form hx-post="{% url 'blogs:rate' blog.slug %}" hx-target="#reactions" hx-swap="outerHTML"
+          action="{% url 'blogs:rate' blog.slug %}" method="post" class="cs-stars" aria-label="Rate this article">
+      {% csrf_token %}
+      {# Rendered 5→1 and reversed with CSS so hovering a star highlights it and those before it #}
+      {% for n in "54321" %}
+      <button type="submit" name="rating" value="{{ n }}" class="cs-stars__btn{% if reaction.rating and reaction.rating >= n|add:0 %} is-on{% endif %}"
+              aria-label="{{ n }} star{{ n|pluralize }}" {% if reaction.rating == n|add:0 %}aria-pressed="true"{% endif %}>{% icon "star" size=26 %}</button>
+      {% endfor %}
+    </form>
+    <form hx-post="{% url 'blogs:like' blog.slug %}" hx-target="#reactions" hx-swap="outerHTML"
+          action="{% url 'blogs:like' blog.slug %}" method="post">
+      {% csrf_token %}
+      <button type="submit" class="cs-like{% if reaction.liked %} is-on{% endif %}" aria-pressed="{% if reaction.liked %}true{% else %}false{% endif %}">
+        {% icon "heart" size=20 %}<span>{% if reaction.liked %}Liked{% else %}Like{% endif %}</span><strong>{{ blog.like_count }}</strong>
+      </button>
+    </form>
+  </div>
+  {% if reaction.rating %}<p class="cs-react__mine">You rated this {{ reaction.rating }} star{{ reaction.rating|pluralize }} — click a star to change it.</p>{% endif %}
+</section>

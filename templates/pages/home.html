@@ -7,7 +7,7 @@
 {% block content %}
 {% include "components/sections/hero.html" with visual="suite" explore_url="#products" %}
 {% include "components/sections/clients.html" with clients=testimonials %}
-{% include "components/sections/showcase.html" with products=showcase_products %}
+{% include "components/sections/showcase.html" with products=showcase_products stacked=True %}
 {% include "components/sections/why.html" with items=why %}
 {% include "components/sections/steps.html" with steps=demo_steps %}
 {% include "components/sections/journey.html" with journey=journeys.0 %}

@@ -1,20 +1,33 @@
 {% extends "admin_panel/base.html" %}
+{% load admin_tags static %}
 {% block content %}
 <div class="adm-page-header">
   <div>
     <h1 class="adm-page-title">{{ action }} Post</h1>
     <div class="adm-breadcrumb"><a href="{% url 'admin_panel:dashboard' %}">Dashboard</a> › <a href="{% url 'admin_panel:blogs_list' %}">Blog Posts</a> › {{ action }}</div>
   </div>
-  {% if blog_obj %}
-  <form method="post" action="{% url 'admin_panel:blog_delete' blog_obj.pk %}"
-        onsubmit="return confirm('Delete this post?')">
-    {% csrf_token %}
-    <button type="submit" class="adm-btn adm-btn-danger">Delete</button>
-  </form>
-  {% endif %}
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+    {% if blog_obj %}{% blog_admin_nav "edit" %}{% else %}{% blog_admin_nav "new" %}{% endif %}
+    {% if blog_obj %}
+    <form method="post" action="{% url 'admin_panel:blog_delete' blog_obj.pk %}"
+          onsubmit="return confirm('Delete this post?')">
+      {% csrf_token %}
+      <button type="submit" class="adm-btn adm-btn-danger">Delete</button>
+    </form>
+    {% endif %}
+  </div>
 </div>
 
-<form method="post" id="blog-form" enctype="multipart/form-data">
+<div id="draft-restore" class="adm-card" style="display:none;margin-bottom:16px;border-color:var(--adm-amber);">
+  <div class="adm-card-body" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px;">
+    <span style="flex:1;min-width:240px;font-size:13px;">You have unsaved changes to this post from <strong data-draft-when></strong>, kept in this browser.</span>
+    <button type="button" class="adm-btn adm-btn-primary" data-draft-restore>Restore them</button>
+    <button type="button" class="adm-btn adm-btn-secondary" data-draft-discard>Discard</button>
+  </div>
+</div>
+
+<form method="post" id="blog-form" enctype="multipart/form-data"
+      data-draft-key="cs-blog-draft:{% if blog_obj %}{{ blog_obj.pk }}{% else %}new{% endif %}">
   {% csrf_token %}
   <input type="hidden" name="action" id="blog-action" value="save">
 
@@ -26,7 +39,7 @@
         <div class="adm-card-body">
           <div class="adm-form-group">
             <label class="adm-label">Title <span style="color:var(--adm-red);">*</span></label>
-            <input type="text" name="title" class="adm-input" required
+            <input type="text" name="title" id="post-title" class="adm-input" required maxlength="200"
                    value="{{ blog_obj.title|default:'' }}" placeholder="Post title">
           </div>
           <div class="adm-form-group">
@@ -55,6 +68,7 @@
           <div style="font-size:12px;color:var(--adm-text-muted);">Views: {{ blog_obj.view_count }}</div>
           {% endif %}
           <button type="submit" class="adm-btn adm-btn-secondary" style="width:100%;justify-content:center;">Save Draft</button>
+          <div id="autosave-status" style="font-size:11px;color:var(--adm-text-muted);text-align:center;min-height:14px;" aria-live="polite"></div>
           {% if blog_obj and blog_obj.is_published %}
           <button type="button" onclick="document.getElementById('blog-action').value='unpublish';document.getElementById('blog-form').submit();"
                   class="adm-btn adm-btn-ghost" style="width:100%;justify-content:center;">Unpublish</button>
@@ -99,7 +113,7 @@
           <div class="adm-form-group"{% if not blog_obj.featured_image %} style="margin-bottom:0;"{% endif %}>
             <label class="adm-label" for="featured_image_alt">Alt text</label>
             <input type="text" name="featured_image_alt" id="featured_image_alt" class="adm-input" maxlength="200"
-                   value="{{ blog_obj.featured_image_alt|default:'' }}" placeholder="Describe the image for screen readers">
+                   value="{{ blog_obj.featured_image_alt|default:'' }}" placeholder="Filled from the post title — edit to describe the image">
           </div>
           {% if blog_obj.featured_image %}
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;color:var(--adm-red);">
@@ -111,7 +125,7 @@
       </div>
 
       {# SEO #}
-      {% include "admin_panel/components/seo_panel.html" with seo=seo %}
+      {% include "admin_panel/components/seo_panel.html" with seo=seo default_schema="BlogPosting" og_image_upload=True %}
 
       {# Category & Tags #}
       <div class="adm-card">
@@ -155,4 +169,5 @@
     </div>
   </div>
 </form>
+<script src="{% static 'js/admin_blog_form.js' %}"></script>
 {% endblock %}

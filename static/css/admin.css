@@ -698,3 +698,10 @@ table.adm-table {
 .adm-timeline-dot.green  { background: var(--adm-green); }
 .adm-timeline-dot.amber  { background: var(--adm-amber); }
 .adm-timeline-dot.black  { background: var(--adm-accent); }
+
+/* ── Blog module shortcuts (admin_panel/blogs/_nav.html) ─────────────────────── */
+.adm-blog-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.adm-blog-nav .is-current { background: var(--adm-accent-light); border-color: var(--adm-accent); font-weight: 600; }
+.adm-blog-nav .adm-badge { margin-left: 2px; }
+.adm-page-header { flex-wrap: wrap; gap: 12px; }
+.adm-btn.adm-btn-sm { padding: 5px 10px; font-size: 12px; }

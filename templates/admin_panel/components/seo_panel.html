@@ -1,4 +1,9 @@
-<!-- SEO Panel Component — include with: seo=seo_obj (seo_obj may be None) -->
+{% comment %}
+SEO Panel Component — include with: seo=seo_obj (seo_obj may be None).
+Optional:
+  default_schema="BlogPosting"  — schema type preselected when none is saved yet
+  og_image_upload=True          — adds an OG image upload (the parent form must be multipart)
+{% endcomment %}
 <div class="adm-card">
   <div class="adm-card-header"><span class="adm-card-title">SEO</span></div>
   <div class="adm-card-body">
@@ -40,16 +45,18 @@
 
     <div class="adm-form-group">
       <label class="adm-label">Schema Type</label>
-      <select name="schema_type" class="adm-select">
+      {% with st=seo.schema_type|default:default_schema|default:"" %}
+      <select name="schema_type" id="seo-schema-type" class="adm-select">
         <option value="">None</option>
-        <option value="WebPage" {% if seo and seo.schema_type == 'WebPage' %}selected{% endif %}>Web Page</option>
-        <option value="Article" {% if seo and seo.schema_type == 'Article' %}selected{% endif %}>Article</option>
-        <option value="BlogPosting" {% if seo and seo.schema_type == 'BlogPosting' %}selected{% endif %}>Blog Posting</option>
-        <option value="FAQPage" {% if seo and seo.schema_type == 'FAQPage' %}selected{% endif %}>FAQ Page</option>
-        <option value="SoftwareApplication" {% if seo and seo.schema_type == 'SoftwareApplication' %}selected{% endif %}>Software Application</option>
-        <option value="LocalBusiness" {% if seo and seo.schema_type == 'LocalBusiness' %}selected{% endif %}>Local Business</option>
-        <option value="Organization" {% if seo and seo.schema_type == 'Organization' %}selected{% endif %}>Organization</option>
+        <option value="WebPage" {% if st == 'WebPage' %}selected{% endif %}>Web Page</option>
+        <option value="Article" {% if st == 'Article' %}selected{% endif %}>Article</option>
+        <option value="BlogPosting" {% if st == 'BlogPosting' %}selected{% endif %}>Blog Posting</option>
+        <option value="FAQPage" {% if st == 'FAQPage' %}selected{% endif %}>FAQ Page</option>
+        <option value="SoftwareApplication" {% if st == 'SoftwareApplication' %}selected{% endif %}>Software Application</option>
+        <option value="LocalBusiness" {% if st == 'LocalBusiness' %}selected{% endif %}>Local Business</option>
+        <option value="Organization" {% if st == 'Organization' %}selected{% endif %}>Organization</option>
       </select>
+      {% endwith %}
     </div>
 
     <div class="adm-form-group" style="margin-bottom:0;">
@@ -67,10 +74,24 @@
     <p style="font-size:12px;font-weight:600;color:var(--adm-text-secondary);margin-bottom:10px;">Open Graph</p>
     <div class="adm-form-group">
       <label class="adm-label">OG Title</label>
-      <input type="text" name="og_title" class="adm-input"
+      <input type="text" name="og_title" id="seo-og-title" class="adm-input" maxlength="100"
              placeholder="Defaults to SEO title"
              value="{{ seo.og_title|default:'' }}">
     </div>
+    {% if og_image_upload %}
+    <div class="adm-form-group" x-data="{ preview: '{% if seo.og_image %}{{ seo.og_image.url|escapejs }}{% endif %}', removing: false }">
+      <label class="adm-label" for="og_image">OG Image</label>
+      <template x-if="preview && !removing"><img :src="preview" alt="" class="adm-featured-preview"></template>
+      <input type="file" name="og_image" id="og_image" class="adm-input" accept="image/jpeg,image/png,image/webp"
+             @change="const f = $event.target.files[0]; if (f) { preview = URL.createObjectURL(f); removing = false; }">
+      <div style="font-size:11px;color:var(--adm-text-muted);margin-top:4px;">Image for Facebook, LinkedIn, WhatsApp &amp; X previews · 1200×630 · falls back to the featured image</div>
+      {% if seo.og_image %}
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;color:var(--adm-red);margin-top:6px;">
+        <input type="checkbox" name="remove_og_image" x-model="removing" style="accent-color:var(--adm-red);"> Remove OG image
+      </label>
+      {% endif %}
+    </div>
+    {% endif %}
     <div class="adm-form-group" style="margin-bottom:0;">
       <label class="adm-label">OG Description</label>
       <textarea name="og_description" class="adm-textarea" rows="2"

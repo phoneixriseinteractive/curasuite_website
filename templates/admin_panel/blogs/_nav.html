@@ -1,0 +1,15 @@
+{# Blog module shortcuts, shown on every blog admin page: {% blog_admin_nav "comments" %} #}
+<nav class="adm-blog-nav" aria-label="Blog module">
+  {% if current != "posts" %}<a href="{% url 'admin_panel:blogs_list' %}" class="adm-btn adm-btn-secondary">All Posts</a>{% endif %}
+  <a href="{% url 'admin_panel:blog_comments' %}" class="adm-btn adm-btn-secondary{% if current == 'comments' %} is-current{% endif %}"{% if current == 'comments' %} aria-current="page"{% endif %}>
+    Comments{% if pending_comments %} <span class="adm-badge adm-badge-amber" title="{{ pending_comments }} awaiting moderation">{{ pending_comments }}</span>{% endif %}
+  </a>
+  <a href="{% url 'admin_panel:blog_authors' %}" class="adm-btn adm-btn-secondary{% if current == 'authors' %} is-current{% endif %}"{% if current == 'authors' %} aria-current="page"{% endif %}>Authors</a>
+  <a href="{% url 'admin_panel:blog_categories' %}" class="adm-btn adm-btn-secondary{% if current == 'categories' %} is-current{% endif %}"{% if current == 'categories' %} aria-current="page"{% endif %}>Categories &amp; Tags</a>
+  {% if current != "new" %}
+  <a href="{% url 'admin_panel:blog_create' %}" class="adm-btn adm-btn-primary">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    New Post
+  </a>
+  {% endif %}
+</nav>

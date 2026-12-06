@@ -1,0 +1,38 @@
+{# Comment form (htmx-swapped). Params: blog, comment_form, submitted #}
+<div id="comment-form">
+  {% if submitted %}
+  <div class="cs-bnote cs-bnote--ok" role="status">Thanks! Your comment has been received and will appear here once it's approved.</div>
+  {% endif %}
+  {% if blog.allow_comments %}
+  <form hx-post="{% url 'blogs:comment' blog.slug %}" hx-target="#comment-form" hx-swap="outerHTML"
+        action="{% url 'blogs:comment' blog.slug %}" method="post" class="cs-bform" novalidate>
+    {% csrf_token %}
+    {% if comment_form.non_field_errors %}<div class="cs-bnote cs-bnote--err" role="alert">{{ comment_form.non_field_errors.0 }}</div>{% endif %}
+    <div class="cs-bform-row">
+      <div class="cs-field">
+        <label for="c-name">Name *</label>
+        <input id="c-name" class="cs-input" type="text" name="author_name" maxlength="100" required autocomplete="name"
+               value="{{ comment_form.author_name.value|default:'' }}">
+        {% if comment_form.author_name.errors %}<p class="cs-ferr">{{ comment_form.author_name.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="cs-field">
+        <label for="c-email">Email * <span class="cs-muted">(never published)</span></label>
+        <input id="c-email" class="cs-input" type="email" name="author_email" required autocomplete="email"
+               value="{{ comment_form.author_email.value|default:'' }}">
+        {% if comment_form.author_email.errors %}<p class="cs-ferr">{{ comment_form.author_email.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="cs-field">
+      <label for="c-body">Comment *</label>
+      <textarea id="c-body" class="cs-input" name="content" rows="5" maxlength="2000" required>{{ comment_form.content.value|default:'' }}</textarea>
+      {% if comment_form.content.errors %}<p class="cs-ferr">{{ comment_form.content.errors.0 }}</p>{% endif %}
+    </div>
+    <div class="cs-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    {% include "components/captcha_field.html" %}
+    <div><button type="submit" class="cs-btn cs-btn--primary">Post comment</button></div>
+    <p class="cs-form-note" style="text-align:left;margin-top:0;">Comments are reviewed before they appear.</p>
+  </form>
+  {% else %}
+  <p class="cs-muted">Comments are closed for this post.</p>
+  {% endif %}
+</div>

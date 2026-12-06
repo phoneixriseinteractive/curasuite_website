@@ -1,0 +1,10 @@
+{% load icons %}
+{# Post stats: total views, published date, rating, likes. Params: blog; size="sm" for listing cards #}
+<ul class="cs-binfo{% if size == 'sm' %} cs-binfo--sm{% endif %}" aria-label="Post statistics">
+  <li title="Total views">{% icon "eye" size=16 %}<strong>{{ blog.view_count }}</strong><span class="cs-binfo__lbl"> view{{ blog.view_count|pluralize }}</span></li>
+  {% if blog.published_at %}<li title="Published">{% icon "calendar" size=16 %}<time datetime="{{ blog.published_at|date:'c' }}">{{ blog.published_at|date:"M j, Y" }}</time></li>{% endif %}
+  <li title="{% if blog.rating_count %}Rated {{ blog.rating_average }} out of 5 by {{ blog.rating_count }} reader{{ blog.rating_count|pluralize }}{% else %}Not rated yet{% endif %}">
+    {% icon "star" size=16 %}<strong>{% if blog.rating_count %}{{ blog.rating_average }}{% else %}–{% endif %}</strong><span class="cs-binfo__lbl">{% if blog.rating_count %} ({{ blog.rating_count }}){% else %} rating{% endif %}</span>
+  </li>
+  <li title="Likes">{% icon "heart" size=16 %}<strong>{{ blog.like_count }}</strong><span class="cs-binfo__lbl"> like{{ blog.like_count|pluralize }}</span></li>
+</ul>

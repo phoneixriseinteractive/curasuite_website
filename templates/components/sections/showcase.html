@@ -1,6 +1,25 @@
 {% load static icons %}
-{# Our products — tabbed CuraOS / CuraLabs with an animated screen tour + pricing. Param: products (list, each with .flow) #}
-{% if products %}
+{# Our products — CuraOS / CuraLabs, each with an animated screen tour + pricing.
+   Params: products (list, each with .flow); stacked (bool) — one section per product
+   instead of tabs (used on the homepage). #}
+{% if products and stacked %}
+{% for p in products %}
+<section class="cs-section {% if forloop.counter|divisibleby:2 %}cs-section--lilac{% else %}cs-section--tint{% endif %}"{% if forloop.first %} id="products"{% endif %}>
+  <div class="cs-container">
+    {% if forloop.first %}
+    <div class="cs-head" data-reveal>
+      <span class="cs-eyebrow">Our products</span>
+      <h2>Two products. <span class="cs-grad-text">One healthcare ecosystem.</span></h2>
+      <p>CuraOS makes your clinic or hospital digital. CuraLabs gives every lab a franchise-grade digital experience. Watch them in action.</p>
+    </div>
+    {% endif %}
+    <div class="cs-product{% if forloop.counter|divisibleby:2 %} cs-product--flip{% endif %}" id="{{ p.slug }}" data-reveal>
+      {% include "components/sections/product_block.html" %}
+    </div>
+  </div>
+</section>
+{% endfor %}
+{% elif products %}
 <section class="cs-section cs-section--tint" id="products">
   <div class="cs-container">
     <div class="cs-head" data-reveal>
@@ -25,27 +44,7 @@
       {% for p in products %}
       <div class="cs-product" x-show="tab === '{{ p.slug }}'"{% if not forloop.first %} x-cloak{% endif %}
            x-transition:enter.opacity.duration.400ms>
-        <div>{% include "components/sections/player.html" with flow=p.flow url=p.slug|add:".curasuite.app" %}</div>
-        <div>
-          <div class="cs-product__name">
-            <h3>{{ p.name }}</h3>
-            <span class="cs-product__badge">{% if p.slug == "curaos" %}ABDM integrated{% elif p.slug == "curalabs" %}Single to multi-branch{% else %}For doctors{% endif %}</span>
-          </div>
-          <p class="cs-product__tagline">{{ p.short_description|default:p.tagline }}</p>
-          <ul class="cs-checks cs-checks--2">
-            {% for f in p.features.all|slice:":6" %}<li><span>{% icon "check" size=13 stroke_width=3 %}</span>{{ f.title }}</li>{% endfor %}
-          </ul>
-          {% with tier=p.starting_tier %}{% if tier %}
-          <div class="cs-price-strip">
-            <div><small>Plans from</small><strong>{{ tier.formatted_price }}</strong> <em>{% if tier.plus_gst %}+ GST {% endif %}/ {{ tier.period_label }}</em></div>
-            <a href="/pricing/#{{ p.slug }}" class="cs-link">Compare plans {% icon "arrow-right" size=16 %}</a>
-          </div>
-          {% endif %}{% endwith %}
-          <div style="display:flex;gap:12px;flex-wrap:wrap;">
-            <a href="{{ p.get_absolute_url }}" class="cs-btn cs-btn--primary">Explore {{ p.name }} {% icon "arrow-right" size=16 %}</a>
-            <a href="/contact/" class="cs-btn cs-btn--outline">Book free demo</a>
-          </div>
-        </div>
+        {% include "components/sections/product_block.html" %}
       </div>
       {% endfor %}
     </div>

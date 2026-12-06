@@ -1,10 +1,11 @@
 {% load static icons %}
-{# Animated user journey (auto-playing steps + phone mock). Params: journey (dict), flip (bool), tint (bool) #}
+{# Animated user journey: steps auto-advance (a bar on the active step counts down), click jumps to a step.
+   Params: journey (dict), flip (bool), tint (bool) #}
 {% if journey %}
 <section class="cs-section{% if tint %} cs-section--tint{% endif %}">
   <div class="cs-container">
-    <div class="cs-journey{% if flip %} cs-journey--flip{% endif %}" x-data="sequence({{ journey.steps|length }}, 3200)"
-         @mouseenter="hold(true)" @mouseleave="hold(false)">
+    <div class="cs-journey{% if flip %} cs-journey--flip{% endif %}" x-data="sequence({{ journey.steps|length }}, 3600)"
+         :class="{ 'is-running': !halted }" :style="'--ms:' + ms + 'ms'">
       <div>
         <div class="cs-head cs-head--left" data-reveal style="margin-bottom:28px;">
           <span class="cs-eyebrow{% if flip %} cs-eyebrow--mint{% endif %}">{{ journey.eyebrow }}</span>
@@ -21,6 +22,7 @@
               <span class="cs-jstep__role">Step {{ forloop.counter }} · {{ s.role }}</span>
               <span class="cs-jstep__title">{{ s.title }}</span>
               <span class="cs-jstep__desc">{{ s.description }}</span>
+              <span class="cs-jstep__timer" aria-hidden="true"></span>
             </span>
           </button>
           {% endfor %}

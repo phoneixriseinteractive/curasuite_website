@@ -1,0 +1,13 @@
+{% load icons %}
+{# Blog card with the stats info panel. Param: blog #}
+<article class="cs-post">
+  <div class="cs-post__img">
+    {% if blog.featured_image %}<img src="{{ blog.featured_image.url }}" alt="{{ blog.featured_image_alt|default:blog.title }}" loading="lazy">{% else %}{% icon "file-text" size=44 stroke_width=1.5 %}{% endif %}
+  </div>
+  <div class="cs-post__body">
+    {% if blog.category %}<span class="cs-post__cat">{{ blog.category.name }}</span>{% endif %}
+    <h3><a href="{{ blog.get_absolute_url }}">{{ blog.title }}</a></h3>
+    <p>{{ blog.excerpt|truncatechars:130 }}</p>
+    {% include "blogs/partials/info_panel.html" with size="sm" %}
+  </div>
+</article>

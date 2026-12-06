@@ -3,6 +3,7 @@
 {% block content %}
 <div class="adm-page-header">
   <div><h1 class="adm-page-title">Blog Comments</h1><div class="adm-breadcrumb"><a href="{% url 'admin_panel:blogs_list' %}">Blog Posts</a> › Comments</div></div>
+  {% blog_admin_nav "comments" %}
 </div>
 <div style="display:flex;gap:8px;margin-bottom:16px;">
   <a href="?status=pending" class="adm-btn {% if status_filter == 'pending' %}adm-btn-primary{% else %}adm-btn-secondary{% endif %}">Pending</a>

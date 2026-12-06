@@ -1,10 +1,12 @@
 {% extends "admin_panel/base.html" %}
+{% load admin_tags %}
 {% block content %}
 <div class="adm-page-header">
   <div>
     <h1 class="adm-page-title">Categories & Tags</h1>
     <div class="adm-breadcrumb"><a href="{% url 'admin_panel:dashboard' %}">Dashboard</a> › <a href="{% url 'admin_panel:blogs_list' %}">Blog Posts</a> › Categories</div>
   </div>
+  {% blog_admin_nav "categories" %}
 </div>
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">

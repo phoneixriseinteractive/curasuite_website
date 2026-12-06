@@ -1,0 +1,23 @@
+{% load icons %}
+{# One product: screen-tour player + features + price strip. Param: p (product with .flow). Used by showcase.html #}
+    <div>{% include "components/sections/player.html" with flow=p.flow url=p.slug|add:".curasuite.app" %}</div>
+    <div>
+      <div class="cs-product__name">
+        <h3>{{ p.name }}</h3>
+        <span class="cs-product__badge">{% if p.slug == "curaos" %}ABDM integrated{% elif p.slug == "curalabs" %}Single to multi-branch{% else %}For doctors{% endif %}</span>
+      </div>
+      <p class="cs-product__tagline">{{ p.short_description|default:p.tagline }}</p>
+      <ul class="cs-checks cs-checks--2">
+        {% for f in p.features.all|slice:":6" %}<li><span>{% icon "check" size=13 stroke_width=3 %}</span>{{ f.title }}</li>{% endfor %}
+      </ul>
+      {% with tier=p.starting_tier %}{% if tier %}
+      <div class="cs-price-strip">
+        <div><small>Plans from</small><strong>{{ tier.formatted_price }}</strong> <em>{% if tier.plus_gst %}+ GST {% endif %}/ {{ tier.period_label }}</em></div>
+        <a href="/pricing/#{{ p.slug }}" class="cs-link">Compare plans {% icon "arrow-right" size=16 %}</a>
+      </div>
+      {% endif %}{% endwith %}
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="{{ p.get_absolute_url }}" class="cs-btn cs-btn--primary">Explore {{ p.name }} {% icon "arrow-right" size=16 %}</a>
+        <a href="/contact/" class="cs-btn cs-btn--outline">Book free demo</a>
+      </div>
+    </div>

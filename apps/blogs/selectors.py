@@ -1,6 +1,6 @@
 """CuraSuite — Blogs Selectors"""
 from django.db.models import Prefetch, QuerySet
-from .models import Blog, BlogAuthor, BlogCategory, BlogComment, BlogTag
+from .models import Blog, BlogAuthor, BlogCategory, BlogComment, BlogReaction, BlogTag
 
 
 def get_published_blogs(limit: int = None) -> QuerySet:
@@ -43,3 +43,12 @@ def get_authors_for_admin() -> QuerySet:
     return (BlogAuthor.objects
             .annotate(post_count=Count("posts", filter=Q(posts__deleted_at__isnull=True)))
             .order_by("sort_order", "name"))
+
+def get_visitor_reaction(blog: Blog, visitor_id: str | None) -> BlogReaction | None:
+    """This visitor's like/rating on the post, if any."""
+    if not visitor_id:
+        return None
+    return BlogReaction.objects.filter(blog=blog, visitor_id=visitor_id).first()
+
+def get_pending_comment_count() -> int:
+    return BlogComment.objects.filter(status=BlogComment.Status.PENDING).count()

@@ -1,10 +1,12 @@
 {% extends "admin_panel/base.html" %}
+{% load admin_tags %}
 {% block content %}
 <div class="adm-page-header">
   <div>
     <h1 class="adm-page-title">{{ action }} Author</h1>
     <div class="adm-breadcrumb"><a href="{% url 'admin_panel:blogs_list' %}">Blog Posts</a> › <a href="{% url 'admin_panel:blog_authors' %}">Authors</a> › {{ action }}</div>
   </div>
+  {% blog_admin_nav "authors" %}
 </div>
 
 {% if error %}

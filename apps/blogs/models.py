@@ -11,6 +11,7 @@ Models:
   Blog          — the article itself
   BlogRevision  — version snapshot per save
   BlogComment   — moderated reader comments
+  BlogReaction  — one visitor's like and/or star rating on a post
 """
 
 from django.conf import settings
@@ -171,6 +172,11 @@ class Blog(VersionedModel):
     )
     allow_comments = models.BooleanField(default=True, verbose_name=_("Allow comments"))
     view_count     = models.PositiveIntegerField(default=0, verbose_name=_("View count"))
+    # Reader reactions, denormalised from BlogReaction (refreshed by
+    # services.refresh_reaction_counts) so listings need no extra queries.
+    like_count     = models.PositiveIntegerField(default=0, verbose_name=_("Likes"))
+    rating_count   = models.PositiveIntegerField(default=0, verbose_name=_("Ratings"))
+    rating_total   = models.PositiveIntegerField(default=0, verbose_name=_("Sum of ratings"))
 
     class Meta:
         db_table = "blogs"
@@ -213,6 +219,11 @@ class Blog(VersionedModel):
         if self.author:
             return f"{self.author.first_name} {self.author.last_name}".strip()
         return ""
+
+    @property
+    def rating_average(self) -> float:
+        """Mean star rating (1–5), 0 when unrated."""
+        return round(self.rating_total / self.rating_count, 1) if self.rating_count else 0
 
     def increment_view_count(self):
         Blog.all_objects.filter(pk=self.pk).update(view_count=models.F("view_count") + 1)
@@ -264,3 +275,32 @@ class BlogComment(TimeStampedModel):
 
     def __str__(self):
         return f"{self.author_name} on '{self.blog.title}'"
+
+
+class BlogReaction(TimeStampedModel):
+    """
+    One anonymous visitor's reaction to a post: a like, a 1–5 star rating, or both.
+
+    Visitors are identified by a random id kept in a long-lived cookie (see
+    apps.blogs.views.VISITOR_COOKIE), so each browser counts once per post.
+    """
+
+    blog       = models.ForeignKey(Blog, on_delete=models.CASCADE, related_name="reactions")
+    visitor_id = models.CharField(max_length=64, db_index=True)
+    liked      = models.BooleanField(default=False)
+    rating     = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    class Meta:
+        db_table = "blog_reactions"
+        verbose_name = _("Blog Reaction")
+        verbose_name_plural = _("Blog Reactions")
+        constraints = [
+            models.UniqueConstraint(fields=["blog", "visitor_id"], name="uniq_blog_reaction_per_visitor"),
+            models.CheckConstraint(
+                condition=models.Q(rating__isnull=True) | models.Q(rating__gte=1, rating__lte=5),
+                name="blog_reaction_rating_1_to_5",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.visitor_id[:8]} on '{self.blog.title}'"

@@ -28,14 +28,22 @@ from django.urls import reverse
 
 logger = logging.getLogger(__name__)
 
-def _save_seo(obj, post_data):
-    """Save SEO metadata for any model instance from POST data."""
+SEO_FORM_FIELDS = ["seo_title", "meta_description", "focus_keyword", "canonical_url",
+                   "schema_type", "robots", "og_title", "og_description"]
+
+
+def _save_seo(obj, post_data, *, defaults=None, allow_clear=False):
+    """Save SEO metadata for any model instance from POST data.
+
+    `defaults` fill fields left blank (e.g. schema type, OG title). With
+    `allow_clear`, a field emptied in the form is cleared instead of kept.
+    """
     from apps.seo.services import upsert_seo_metadata
+    defaults = defaults or {}
     seo_fields = {}
-    for field in ["seo_title","meta_description","focus_keyword","canonical_url",
-                  "schema_type","robots","og_title","og_description"]:
-        val = post_data.get(field,"").strip()
-        if val:
+    for field in SEO_FORM_FIELDS:
+        val = post_data.get(field, "").strip() or defaults.get(field, "")
+        if val or (allow_clear and field in post_data):
             seo_fields[field] = val
     if seo_fields:
         upsert_seo_metadata(obj, **seo_fields)
@@ -343,19 +351,33 @@ def _selected_author_profile(request):
 
 def _save_blog_featured_image(request, blog):
     """Apply featured-image fields from the blog form. Returns False (and queues an
-    error toast) if the uploaded file was rejected; the rest of the post still saves."""
+    error toast) if the uploaded file was rejected; the rest of the post still saves.
+    Blank alt text falls back to the post title."""
     from apps.blogs.services import set_featured_image
     try:
         set_featured_image(
             blog,
             image=request.FILES.get("featured_image"),
-            alt_text=request.POST.get("featured_image_alt", "").strip(),
+            alt_text=request.POST.get("featured_image_alt", "").strip() or blog.title[:200],
             remove="remove_featured_image" in request.POST,
         )
     except ValueError as e:
         _toast(request, f"Featured image not saved: {e}", kind="error")
         return False
     return True
+
+
+def _save_blog_seo(request, blog):
+    """SEO + OG image from the blog form. Blank schema type defaults to BlogPosting
+    and a blank OG title to the post title."""
+    from apps.seo.services import set_og_image
+    _save_seo(blog, request.POST, allow_clear=True,
+              defaults={"schema_type": "BlogPosting", "og_title": blog.title[:100]})
+    try:
+        set_og_image(blog, image=request.FILES.get("og_image"),
+                     remove="remove_og_image" in request.POST)
+    except ValueError as e:
+        _toast(request, f"OG image not saved: {e}", kind="error")
 
 @admin_required
 def blogs_list(request):
@@ -396,7 +418,7 @@ def blog_create(request):
             if tag_ids:
                 blog.tags.set(BlogTag.objects.filter(pk__in=tag_ids))
             blog.save()
-            _save_seo(blog, request.POST)
+            _save_blog_seo(request, blog)
             _save_blog_featured_image(request, blog)
             _toast(request, f'Post "{title}" created.')
             return redirect("admin_panel:blog_edit", pk=blog.pk)
@@ -429,8 +451,8 @@ def blog_edit(request, pk):
                     category=cat,
                     author_profile=_selected_author_profile(request),
                     is_featured="is_featured" in request.POST)
-        if tag_ids:
-            blog.tags.set(BlogTag.objects.filter(pk__in=tag_ids))
+        blog.tags.set(BlogTag.objects.filter(pk__in=tag_ids))
+        _save_blog_seo(request, blog)
         _save_blog_featured_image(request, blog)
         if action == "publish":
             blog.publish(published_by=request.user)
