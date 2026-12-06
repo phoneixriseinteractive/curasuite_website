@@ -1,7 +1,7 @@
 """Vector rebuild of the EXISTING CuraSuite logo + tagline.
 
 Usage: python existing.py <out_dir> <Montserrat.ttf> <pylib_dir>
-Geometry traced from static/img/curasuite-logo-for-website.png (1536x1024) and
+Geometry traced from docs/logo/curasuite-logo-for-website.png (1536x1024) and
 regularised: the mark is point-symmetric about its centre, all slants share one angle.
 """
 import os
