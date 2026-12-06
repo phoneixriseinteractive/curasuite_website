@@ -1,8 +1,8 @@
 {% load static icons %}
 {# Our products — CuraOS / CuraLabs, each with an animated screen tour + pricing.
-   Params: products (list, each with .flow); stacked (bool) — one section per product
-   instead of tabs (used on the homepage). #}
-{% if products and stacked %}
+   One section per product. Used on the homepage and the About page.
+   Param: products (list, each with .flow). #}
+{% if products %}
 {% for p in products %}
 <section class="cs-section {% if forloop.counter|divisibleby:2 %}cs-section--lilac{% else %}cs-section--tint{% endif %}"{% if forloop.first %} id="products"{% endif %}>
   <div class="cs-container">
@@ -19,35 +19,4 @@
   </div>
 </section>
 {% endfor %}
-{% elif products %}
-<section class="cs-section cs-section--tint" id="products">
-  <div class="cs-container">
-    <div class="cs-head" data-reveal>
-      <span class="cs-eyebrow">Our products</span>
-      <h2>Two products. <span class="cs-grad-text">One healthcare ecosystem.</span></h2>
-      <p>CuraOS makes your clinic or hospital digital. CuraLabs gives every lab a franchise-grade digital experience. Watch them in action.</p>
-    </div>
-
-    <div x-data="tabs('{{ products.0.slug }}')">
-      {% if products|length > 1 %}
-      <div class="cs-tabs__wrap" data-reveal>
-        <div class="cs-tabs" role="tablist">
-          {% for p in products %}
-          <button type="button" role="tab" {% if forloop.first %}class="is-on"{% endif %} :class="{ 'is-on': tab === '{{ p.slug }}' }" :aria-selected="tab === '{{ p.slug }}'" @click="tab = '{{ p.slug }}'">
-            {% if p.slug == "curalabs" %}{% icon "flask" size=17 %} {{ p.name }}<span class="cs-hide-sm"> · For labs</span>{% else %}{% icon "stethoscope" size=17 %} {{ p.name }}<span class="cs-hide-sm"> · For clinics</span>{% endif %}
-          </button>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
-      {% for p in products %}
-      <div class="cs-product" x-show="tab === '{{ p.slug }}'"{% if not forloop.first %} x-cloak{% endif %}
-           x-transition:enter.opacity.duration.400ms>
-        {% include "components/sections/product_block.html" %}
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
 {% endif %}
