@@ -78,7 +78,8 @@ class AppointmentForm(forms.Form):
     email        = forms.EmailField(required=False, label="Email Address")
     city         = forms.CharField(max_length=100, required=False, label="City")
     organization = forms.CharField(max_length=200, label="Clinic Name")
-    specialty    = forms.ChoiceField(choices=Lead.Specialty.choices, label="Specialty")
+    # Required, except for CuraLabs (the widget hides the picker): those are pathology labs.
+    specialty    = forms.ChoiceField(choices=Lead.Specialty.choices, label="Specialty", required=False)
 
     # Optional free-text context — e.g. a landing page's "monthly test volume"
     # dropdown value. Stored on Lead.message for the sales team to see on the callback.
@@ -107,3 +108,12 @@ class AppointmentForm(forms.Form):
     def clean_email(self):
         email = self.cleaned_data.get("email", "")
         return email.lower().strip() if email else ""
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("specialty") and "specialty" not in self.errors:
+            if cleaned.get("product") == "CuraLabs":
+                cleaned["specialty"] = Lead.Specialty.PATHOLOGY_LAB
+            else:
+                self.add_error("specialty", "Please select your specialty.")
+        return cleaned

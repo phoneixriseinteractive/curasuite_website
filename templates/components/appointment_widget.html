@@ -124,11 +124,12 @@
                 </div>
               </div>
 
-              <!-- Specialty — icon-based mandatory selector -->
-              <div>
+              <!-- Specialty — icon-based mandatory selector. Hidden for CuraLabs (labs only):
+                   those leads are recorded as Pathology Lab. -->
+              <div x-show="selectedProduct !== 'CuraLabs'">
                 <label style="font-size:var(--text-sm);font-weight:var(--font-medium);color:var(--text-secondary);display:block;margin-bottom:8px;">Specialty <span style="color:var(--color-error);">*</span></label>
                 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;" x-data="{ specialty: '' }">
-                  <input type="hidden" name="specialty" :value="specialty">
+                  <input type="hidden" name="specialty" :value="selectedProduct === 'CuraLabs' ? 'pathology_lab' : specialty">
                   <template x-for="opt in specialtyOptions" :key="opt.value">
                     <button type="button" @click="specialty = opt.value"
                       :style="specialty === opt.value

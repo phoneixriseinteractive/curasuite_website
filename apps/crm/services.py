@@ -114,7 +114,8 @@ def send_appointment_confirmation(*, email: str, full_name: str, product: str, p
         context={
             "name": full_name, "product": product or "CuraSuite", "phone": phone,
             "organization": organization, "city": city,
-            "specialty": dict(Lead.Specialty.choices).get(specialty, ""),
+            # CuraLabs visitors never pick a specialty (always Pathology Lab) — don't echo it.
+            "specialty": "" if product == "CuraLabs" else dict(Lead.Specialty.choices).get(specialty, ""),
             "product_url": f"{get_site_url()}{product_obj.get_absolute_url()}" if product_obj else "",
         },
     )
