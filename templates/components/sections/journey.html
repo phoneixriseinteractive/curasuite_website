@@ -1,6 +1,6 @@
 {% load static icons %}
-{# Animated user journey: steps auto-advance (a bar on the active step counts down), click jumps to a step.
-   Params: journey (dict), flip (bool), tint (bool) #}
+{% comment %} Animated user journey: steps auto-advance (a bar on the active step counts down), click jumps to a step.
+   Params: journey (dict), flip (bool), tint (bool){% endcomment %}
 {% if journey %}
 <section class="cs-section{% if tint %} cs-section--tint{% endif %}">
   <div class="cs-container">

@@ -1,7 +1,7 @@
 {% load static icons %}
-{# Our products — CuraOS / CuraLabs, each with an animated screen tour + pricing.
+{% comment %} Our products — CuraOS / CuraLabs, each with an animated screen tour + pricing.
    One section per product. Used on the homepage and the About page.
-   Param: products (list, each with .flow). #}
+   Param: products (list, each with .flow).{% endcomment %}
 {% if products %}
 {% for p in products %}
 <section class="cs-section {% if forloop.counter|divisibleby:2 %}cs-section--lilac{% else %}cs-section--tint{% endif %}"{% if forloop.first %} id="products"{% endif %}>

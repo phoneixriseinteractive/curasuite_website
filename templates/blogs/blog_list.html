@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}
-{# `seo` is only set when this template is rendered for a specific BlogCategory
+{% comment %} `seo` is only set when this template is rendered for a specific BlogCategory
    (see blog_category() in views.py) — the plain /blog/ index and /blog/tag/<slug>/
-   fall back to the generic blog listing copy below. #}
+   fall back to the generic blog listing copy below.{% endcomment %}
 {% block seo_title %}{% if seo %}{{ seo.get_title }}{% else %}Healthcare Insights & Tech Blog | CuraSuite{% endif %}{% endblock %}
 {% block meta_description %}{% if seo %}{{ seo.get_description }}{% else %}Stay updated with the latest trends in healthcare marketing, digital transformation, AI in medicine, and clinic growth strategies.{% endif %}{% endblock %}
 

@@ -10,7 +10,7 @@
   {% block extra_css %}{% endblock %}
 </head>
 
-{#
+{% comment %}
   KEY LAYOUT DECISION:
   sidebar-collapsed class lives on <body>.
   body has padding-left = sidebar width.
@@ -18,7 +18,7 @@
   header is position:fixed, left = sidebar width.
   .adm-content has margin-top = header height.
   No nested flex/grid wrappers — avoids the horizontal overflow bug.
-#}
+{% endcomment %}
 <body class="admin-body" x-data="adminShell()" :class="{ 'sidebar-collapsed': collapsed }">
 
   {# ════════ SIDEBAR (fixed) ════════ #}
