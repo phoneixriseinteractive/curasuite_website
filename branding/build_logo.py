@@ -54,7 +54,7 @@ def mark(fg, accent, s=1.0, ox=0.0, oy=0.0):
 # ── Type (Montserrat Bold matches the existing wordmark) ────────────────────
 BOLD = instantiateVariableFont(TTFont(FONT), {"wght": 640})
 MED = instantiateVariableFont(TTFont(FONT), {"wght": 500})
-TAG = "Smarter Technology. Better Healthcare."
+TAG = "AI First Healthcare Solutions"
 
 
 def text(font, s, size, x, y, trk=0.0):
@@ -94,7 +94,7 @@ def wordmark_block(tagline, wm_cap=None):
     if not tagline:
         base = CY + c_wm / 2 + 4       # original sits slightly below mark centre
         return text(BOLD, "CURASUITE", size, WM_X, base, trk)[0], None
-    tsize = 37
+    tsize = 46            # sized so the (short) tagline spans the wordmark at ~0.12em tracking
     gap = 30
     blk = c_wm + gap + cap(MED, tsize)
     base = CY - blk / 2 + c_wm
