@@ -629,9 +629,19 @@ h1, h2, h3, h4, h5 { color: var(--ink); letter-spacing: -.025em; font-weight: 70
 @media (max-width: 479px) { .cs-newsletter__form { flex-direction: column; border-radius: 22px; } .cs-newsletter__form input { padding: 12px 14px; } }
 
 /* ── Footer ───────────────────────────────────────────────────────────────── */
-.cs-footer { position: relative; overflow: hidden; background: var(--ink); color: rgba(255,255,255,.66); padding: 72px 0 28px; }
+/* Footer texture: film grain + a teal glow (bottom-left) on the navy base, and a dot grid
+   (::after) that fades out toward the middle so the links stay clean. */
+.cs-footer { position: relative; overflow: hidden; color: rgba(255,255,255,.66); padding: 72px 0 28px;
+  background:
+    radial-gradient(ellipse 60% 55% at 0% 100%, rgba(34,203,198,.13), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .07 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--ink); }
+.cs-footer::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,.11) 1px, transparent 1.6px); background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 30%, transparent 55%, rgba(0,0,0,.25) 80%, #000 100%);
+          mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 30%, transparent 55%, rgba(0,0,0,.25) 80%, #000 100%); }
 .cs-footer::before { content: ""; position: absolute; width: 700px; height: 700px; left: 50%; top: -480px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(84,41,232,.35), transparent 65%); pointer-events: none; }
-.cs-footer > * { position: relative; }
+.cs-footer > * { position: relative; z-index: 1; }
 .cs-footer__top { display: grid; gap: 40px; padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,.1); }
 @media (min-width: 900px) { .cs-footer__top { grid-template-columns: 1.5fr repeat(4, 1fr); gap: 32px; } }
 .cs-footer__brand img { width: 100%; max-width: 300px; height: auto; margin-bottom: 18px; }
