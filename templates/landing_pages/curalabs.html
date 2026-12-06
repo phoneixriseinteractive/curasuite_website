@@ -175,7 +175,7 @@
   "@type": "MedicalOrganization",
   "name": "CuraLabs Pathology Platform",
   "url": "https://curasuite.app/lp/pathology-digital-platform/",
-  "logo": "https://curasuite.app/assets/images/curasuite-logo.png",
+  "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/brand/icon-512.png' %}",
   "medicalSpecialty": "Pathology",
   "description": "Digital platform engineered for diagnostic centers, clinical laboratories, and pathology chains across India.",
   "telephone": "+91-88828-14698",
@@ -229,7 +229,7 @@
 {% block topbar %}
 <div class="lp-sticky-cta" style="background:white;border-bottom:1px solid var(--border-default);">
   <div class="container" style="display:flex;align-items:center;justify-content:space-between;height:64px;gap:24px;">
-    <img src="{% static 'img/curasuite-logo-header.webp' %}" alt="CuraSuite" width="320" height="127" style="height:32px;width:auto;display:block;flex-shrink:0;">
+    <img src="{% static 'img/brand/curasuite-logo-color.svg' %}" alt="CuraSuite" width="617" height="115" style="height:32px;width:auto;display:block;flex-shrink:0;">
     <nav class="lp-nav" style="gap:28px;">
       <a class="lp-nav-link" href="#platform">Platform</a>
       <a class="lp-nav-link" href="#home-collection">Home Collection</a>

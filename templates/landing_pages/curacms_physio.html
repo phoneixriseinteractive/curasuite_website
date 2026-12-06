@@ -173,7 +173,7 @@
   "@type": "MedicalBusiness",
   "name": "CuraSuite Physio",
   "url": "https://curasuite.app/lp/physiotherapist/",
-  "logo": "https://curasuite.app/assets/images/curasuite-logo.png",
+  "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/brand/icon-512.png' %}",
   "medicalSpecialty": "Physiotherapy",
   "description": "Practice management and telehealth automation software designed specifically for physical therapists, sports rehab experts, and home-care providers.",
   "telephone": "+91-88828-14698",

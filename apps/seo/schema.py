@@ -67,7 +67,7 @@ AREA_SERVED = {"@type": "Country", "name": "India"}
 
 
 def _logo_url() -> str:
-    return absolute_url(static("img/curasuite-logo-for-website.png"))
+    return absolute_url(static("img/brand/icon-512.png"))
 
 
 def sitewide_nodes() -> list[dict]:

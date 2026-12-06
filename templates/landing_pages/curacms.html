@@ -163,7 +163,7 @@
 <!-- ═══ NAV — in-page anchors only, no exit links off this landing page ══════ -->
 <nav style="background:rgba(248,249,255,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:var(--z-sticky);border-bottom:1px solid var(--np-border, #E2E8F0);">
   <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-    <img src="{% static 'img/curasuite-logo-header.webp' %}" alt="CuraSuite" width="320" height="127" class="np-nav-logo">
+    <img src="{% static 'img/brand/curasuite-logo-color.svg' %}" alt="CuraSuite" width="617" height="115" class="np-nav-logo">
 
     <div class="np-nav-links" style="font-size:14px;font-weight:500;color:var(--text-secondary);">
       {% if benefits %}<a href="#features" style="color:inherit;text-decoration:none;">Features</a>{% endif %}
@@ -900,9 +900,7 @@ X_FRAME_OPTIONS = 'DENY'
 <footer style="background:var(--np-navy);color:white;padding:64px 0 32px;">
   <div class="container np-footer-grid">
     <div>
-      <div style="display:inline-block;background:#F7F7F7;border-radius:12px;padding:10px 16px;margin-bottom:20px;">
-        <img src="{% static 'img/curasuite-logo-footer.webp' %}" alt="{{ product.name }}" width="420" height="93" style="height:26px;width:auto;display:block;">
-      </div>
+      <img src="{% static 'img/brand/curasuite-logo-white.svg' %}" alt="{{ product.name }}" width="617" height="115" style="height:34px;width:auto;display:block;margin-bottom:20px;">
       <p style="color:rgba(255,255,255,.55);font-size:14px;max-width:340px;margin-bottom:24px;">Empowering Indian healthcare practitioners with world-class digital tools to grow their practice through efficiency and trust.</p>
       {% if SOCIAL_LINKS %}
       <div style="display:flex;gap:12px;">

@@ -182,7 +182,7 @@
   "@type": "MedicalBusiness",
   "name": "CuraSuite Dental",
   "url": "https://curasuite.app/lp/dentist/",
-  "logo": "https://curasuite.app/assets/images/curasuite-logo.png",
+  "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/brand/icon-512.png' %}",
   "medicalSpecialty": "Dentistry",
   "description": "Practice management software built specifically for dentists, orthodontists, implantologists, and multi-chair dental clinic chains.",
   "telephone": "+91-88828-14698",
