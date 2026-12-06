@@ -273,7 +273,11 @@ def page_create(request):
             page.show_in_sitemap = show_map
             page.save()
             _save_seo(page, request.POST)
-            _toast(request, f'Page "{title}" created.')
+            if request.POST.get("action") == "publish":
+                page.publish(published_by=request.user)
+                _toast(request, f'Page "{title}" published.')
+            else:
+                _toast(request, f'Page "{title}" created.')
             return redirect("admin_panel:page_edit", pk=page.pk)
     return render(request, "admin_panel/pages/form.html", {
         "action": "Create", "page_obj": None, "seo": None,
@@ -420,7 +424,11 @@ def blog_create(request):
             blog.save()
             _save_blog_seo(request, blog)
             _save_blog_featured_image(request, blog)
-            _toast(request, f'Post "{title}" created.')
+            if request.POST.get("action") == "publish":
+                blog.publish(published_by=request.user)
+                _toast(request, f'Post "{title}" published.')
+            else:
+                _toast(request, f'Post "{title}" created.')
             return redirect("admin_panel:blog_edit", pk=blog.pk)
     categories = BlogCategory.all_objects.filter(deleted_at__isnull=True)
     tags       = BlogTag.objects.all()
