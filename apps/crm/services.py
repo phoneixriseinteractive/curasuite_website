@@ -98,6 +98,28 @@ def create_demo_request(
     return demo
 
 
+def send_appointment_confirmation(*, email: str, full_name: str, product: str, phone: str = "",
+                                  organization: str = "", city: str = "", specialty: str = "") -> None:
+    """Email the visitor that their demo request (Book Demo widget / landing-page form) was
+    received. Skipped when they left the optional email blank."""
+    from apps.core.services import send_branded_email
+    from apps.products.selectors import get_product_by_name
+    from apps.seo.schema import get_site_url
+
+    product_obj = get_product_by_name(product)
+    send_branded_email(
+        to=email,
+        subject=f"Your {product or 'CuraSuite'} demo request is confirmed",
+        template="appointment_confirmation",
+        context={
+            "name": full_name, "product": product or "CuraSuite", "phone": phone,
+            "organization": organization, "city": city,
+            "specialty": dict(Lead.Specialty.choices).get(specialty, ""),
+            "product_url": f"{get_site_url()}{product_obj.get_absolute_url()}" if product_obj else "",
+        },
+    )
+
+
 @transaction.atomic
 def update_lead_status(lead: Lead, new_status: str, performed_by=None) -> Lead:
     """Update a lead's pipeline status and log the change."""

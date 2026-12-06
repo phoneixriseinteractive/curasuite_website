@@ -6,7 +6,7 @@ from django.views.decorators.http import require_POST
 from django.contrib import messages
 
 from .forms import ContactForm, DemoRequestForm, AppointmentForm
-from .services import capture_lead, create_demo_request
+from .services import capture_lead, create_demo_request, send_appointment_confirmation
 from .models import Lead
 from apps.integrations.services import get_gtm_form_name, verify_captcha
 
@@ -125,6 +125,10 @@ def appointment_widget_submit(request):
             referrer_url=request.META.get("HTTP_REFERER", ""),
         )
         create_demo_request(lead=lead, product_interest=d["product"])
+        send_appointment_confirmation(
+            email=d.get("email", ""), full_name=d["full_name"], product=d["product"], phone=d["phone"],
+            organization=d["organization"], city=d.get("city", ""), specialty=d["specialty"],
+        )
 
         lp_slug = request.POST.get("lp_slug", "")
         return render(request, "crm/partials/appointment_success.html", {

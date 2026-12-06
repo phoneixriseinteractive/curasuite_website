@@ -1,0 +1,19 @@
+{% autoescape off %}Hi {{ name }},
+
+Thank you for your interest in CuraSuite. {% if is_guide %}Here's the guide you asked for{% else %}Here are the details of the offer you unlocked{% endif %} — a member of our team will also reach out personally to help you make the most of it.
+{% if offer_title or offer_description %}
+{% if is_guide %}Your guide{% else %}Your offer{% endif %}: {{ offer_title }}
+{{ offer_description }}
+{% endif %}{% if resource_url %}
+Download the guide: {{ resource_url }}{% endif %}
+Book a free demo: {{ demo_url }}
+
+You told us: {{ organisation_label }} · {{ locations_label }}.
+
+Questions? Just reply to this email or write to {{ contact_email }}.{% if whatsapp_phone %}
+WhatsApp: https://wa.me/{{ whatsapp_phone }}{% endif %}
+
+Warm regards,
+Team CuraSuite
+{{ site_url }}
+{% endautoescape %}

@@ -1,0 +1,47 @@
+{% extends "base/base.html" %}
+{% load icons %}
+{% comment %} Rendered by Django for any 404 (DEBUG off). Context processors run, so the
+   normal header, footer and SITE_* settings are available; `request_path` is the missing URL. {% endcomment %}
+{% block seo_title %}Page not found | {{ SITE_NAME }}{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block meta_description %}The page you were looking for doesn't exist. Explore CuraOS, CuraLabs and the CuraSuite blog.{% endblock %}
+
+{% block content %}
+<section class="cs-page-head cs-404">
+  <div class="cs-container">
+    <div class="cs-404__code" aria-hidden="true">4<span class="cs-404__zero">{% icon "stethoscope" size=72 stroke_width=1.6 %}</span>4</div>
+    <span class="cs-eyebrow">Error 404 · Page not found</span>
+    <h1>This page has been <span class="cs-grad-text">discharged</span></h1>
+    <p>We couldn't find <code class="cs-404__path">{{ request_path|default:request.path|truncatechars:60 }}</code>. It may have moved, or the link may be mistyped.</p>
+    <div class="cs-404__actions">
+      <a href="/" class="cs-btn cs-btn--primary cs-btn--lg">{% icon "house" size=18 %} Back to home</a>
+      <a href="/contact/" class="cs-btn cs-btn--outline cs-btn--lg">{% icon "calendar" size=18 %} Book a free demo</a>
+    </div>
+  </div>
+</section>
+
+<section class="cs-section" style="padding-top:8px;">
+  <div class="cs-container">
+    <h2 class="cs-404__title">Popular destinations</h2>
+    <div class="cs-404__grid">
+      <a href="/products/curaos/" class="cs-404__card">
+        <span class="cs-icon-tile">{% icon "stethoscope" size=22 stroke_width=1.75 %}</span>
+        <span><strong>CuraOS</strong>AI-based clinic &amp; hospital management, ABDM integrated</span>
+      </a>
+      <a href="/products/curalabs/" class="cs-404__card">
+        <span class="cs-icon-tile cs-icon-tile--mint">{% icon "test-tube" size=22 stroke_width=1.75 %}</span>
+        <span><strong>CuraLabs</strong>A franchise-grade digital platform for pathology labs</span>
+      </a>
+      <a href="/pricing/" class="cs-404__card">
+        <span class="cs-icon-tile">{% icon "credit-card" size=22 stroke_width=1.75 %}</span>
+        <span><strong>Pricing</strong>Simple plans with setup and training included</span>
+      </a>
+      <a href="/blog/" class="cs-404__card">
+        <span class="cs-icon-tile cs-icon-tile--mint">{% icon "file-text" size=22 stroke_width=1.75 %}</span>
+        <span><strong>Blog</strong>Guides on clinic growth and healthcare technology</span>
+      </a>
+    </div>
+    <p class="cs-404__help">Still stuck? <a href="/contact/">Contact us</a>{% if SITE_SETTINGS.whatsapp_phone %} or <a href="https://wa.me/{{ SITE_SETTINGS.whatsapp_phone }}" target="_blank" rel="noopener">message us on WhatsApp</a>{% endif %} and we'll point you in the right direction.</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{{ subject }}</title>
+</head>
+<body style="margin:0;padding:0;background:#F4F2FB;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0E1033;">
+{% comment %} Email layout: tables + inline styles only (Gmail/Outlook ignore most CSS). {% endcomment %}
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{% block preheader %}{% endblock %}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F2FB;">
+  <tr><td align="center" style="padding:32px 12px;">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+      <tr><td style="background:#3614C8;background-image:linear-gradient(135deg,#3614C8 0%,#5429E8 60%,#7B5CFF 100%);border-radius:18px 18px 0 0;padding:28px 36px;">
+        <a href="{{ site_url }}/" style="text-decoration:none;"><img src="{{ site_url }}{% static 'img/brand/curasuite-logo-white.png' %}" width="190" height="35" alt="CuraSuite" style="display:block;border:0;width:190px;height:auto;"></a>
+      </td></tr>
+      <tr><td style="background:#FFFFFF;padding:36px 36px 28px;border-radius:0 0 18px 18px;font-size:15px;line-height:1.65;color:#3B3F63;">
+        {% block content %}{% endblock %}
+        <p style="margin:28px 0 0;color:#3B3F63;">Warm regards,<br><strong style="color:#0E1033;">Team CuraSuite</strong></p>
+      </td></tr>
+      <tr><td align="center" style="padding:22px 24px 0;font-size:12.5px;line-height:1.6;color:#6B6F8E;">
+        Questions? Just reply to this email or write to <a href="mailto:{{ contact_email }}" style="color:#5429E8;">{{ contact_email }}</a>{% if whatsapp_phone %} · <a href="https://wa.me/{{ whatsapp_phone }}" style="color:#5429E8;">WhatsApp us</a>{% endif %}<br>
+        CuraSuite by PhoenixRise Interactive Pvt. Ltd. · <a href="{{ site_url }}/" style="color:#6B6F8E;">curasuite.app</a>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

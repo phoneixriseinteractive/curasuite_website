@@ -672,6 +672,22 @@ h1, h2, h3, h4, h5 { color: var(--ink); letter-spacing: -.025em; font-weight: 70
 .cs-page-head h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.08; margin-bottom: 14px; }
 .cs-page-head p { font-size: 18px; color: var(--ink-3); max-width: 640px; margin: 0 auto; line-height: 1.65; }
 
+/* 404 page (templates/404.html) */
+.cs-404 { padding: 72px 0 64px; }
+.cs-404__code { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: clamp(96px, 16vw, 168px); font-weight: 800; letter-spacing: -.05em; line-height: 1; margin-bottom: 18px; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cs-404__zero { display: grid; place-items: center; width: .78em; height: .78em; border-radius: 50%; background: var(--grad-brand); color: #fff; box-shadow: var(--sh-glow); }
+.cs-404__zero svg { width: 46%; height: 46%; }
+.cs-404__path { padding: 2px 8px; border-radius: 6px; background: var(--bg-lilac); color: var(--color-primary-700); font-size: .9em; word-break: break-all; }
+.cs-404__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+.cs-404__title { text-align: center; font-size: 20px; margin-bottom: 20px; }
+.cs-404__grid { display: grid; gap: 16px; max-width: 1000px; margin: 0 auto; }
+@media (min-width: 640px) { .cs-404__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .cs-404__grid { grid-template-columns: repeat(4, 1fr); } }
+.cs-404__card { display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--line); box-shadow: var(--sh-sm); text-decoration: none !important; color: var(--ink-3); font-size: 14px; line-height: 1.55; transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s; }
+.cs-404__card:hover { transform: translateY(-4px); box-shadow: var(--sh-lg); border-color: var(--color-primary-200); }
+.cs-404__card strong { display: block; font-size: 16px; color: var(--ink); margin-bottom: 4px; }
+.cs-404__help { text-align: center; margin-top: 32px; color: var(--ink-3); font-size: 15px; }
+
 /* ── Story / about ────────────────────────────────────────────────────────── */
 .cs-story p { font-size: 17px; line-height: 1.8; color: var(--ink-2); }
 .cs-story p + p { margin-top: 18px; }

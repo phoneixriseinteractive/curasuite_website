@@ -7,7 +7,8 @@ so every PNG is pixel-identical in shape and colour to the logo the site uses. R
 is done by headless Microsoft Edge (transparent background); Pillow downsizes favicons
 and writes favicon.ico. It also writes the plain horizontal logos (no panel, no tagline)
 back to static/img/brand/ as curasuite-logo-color.svg and curasuite-logo-white.svg, plus
-curasuite-logo-color.png for the site header and og-default.png (default share image).
+curasuite-logo-color.png for the site header, curasuite-logo-white.png for emails and
+og-default.png (default share image).
 """
 import os
 import re
@@ -165,6 +166,8 @@ def main():
             export(art, f"1-horizontal/{name}-{w}w.png", w)
     # The site header uses the colour PNG (800 px wide = sharp up to ~3.5x at 40 px tall).
     (SRC / "curasuite-logo-color.png").write_bytes((OUT / "1-horizontal/curasuite-logo-color-800w.png").read_bytes())
+    # White PNG for HTML emails (templates/emails/base.html); email clients don't show SVG.
+    (SRC / "curasuite-logo-white.png").write_bytes((OUT / "1-horizontal/curasuite-logo-white-800w.png").read_bytes())
 
     # 2. Stacked logos
     for name, art in [("curasuite-logo-stacked-color", s_color), ("curasuite-logo-stacked-white", s_white)]:

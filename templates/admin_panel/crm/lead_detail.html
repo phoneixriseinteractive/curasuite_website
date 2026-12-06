@@ -74,7 +74,7 @@
       <div class="adm-timeline-item" style="background:var(--adm-amber-light);">
         <div class="adm-timeline-dot amber"></div>
         <div>
-          <div style="font-size:13px;color:var(--adm-text-primary);">{{ note.content }}</div>
+          <div style="font-size:13px;color:var(--adm-text-primary);">{{ note.content|linebreaksbr }}</div>
           <div style="font-size:11px;color:var(--adm-text-muted);margin-top:4px;">{{ note.created_at|date:"M j, Y · g:i A" }}{% if note.author %} · {{ note.author.full_name }}{% endif %}</div>
         </div>
       </div>

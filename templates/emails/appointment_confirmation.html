@@ -1,0 +1,30 @@
+{% extends "emails/base.html" %}
+{% block preheader %}We've received your demo request for {{ product }} — our team will call you within 1 business day.{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#0E1033;">Your demo request is confirmed</h1>
+<p style="margin:0 0 16px;">Hi {{ name }},</p>
+<p style="margin:0 0 20px;">Thank you for booking a demo of <strong style="color:#0E1033;">{{ product }}</strong>. We've received your request and a product specialist will call you{% if phone %} on <strong style="color:#0E1033;">{{ phone }}</strong>{% endif %} within 1 business day to fix a time that suits you.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F1FF;border:1px solid #EAE4FF;border-radius:14px;">
+  <tr><td style="padding:18px 22px;font-size:14px;line-height:1.7;color:#3B3F63;">
+    <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5429E8;margin-bottom:6px;">Your request</div>
+    <strong style="color:#0E1033;">Product:</strong> {{ product }}<br>
+    {% if organization %}<strong style="color:#0E1033;">Clinic / organisation:</strong> {{ organization }}<br>{% endif %}
+    {% if specialty %}<strong style="color:#0E1033;">Specialty:</strong> {{ specialty }}<br>{% endif %}
+    {% if city %}<strong style="color:#0E1033;">City:</strong> {{ city }}<br>{% endif %}
+  </td></tr>
+</table>
+
+<p style="margin:22px 0 8px;font-weight:700;color:#0E1033;">What happens next</p>
+<ol style="margin:0 0 22px;padding-left:20px;">
+  <li style="margin-bottom:4px;">We call you to confirm a convenient time.</li>
+  <li style="margin-bottom:4px;">A 30-minute live walkthrough, tailored to your {% if specialty %}{{ specialty|lower }} {% endif %}practice.</li>
+  <li>We help you set up — training and onboarding are included.</li>
+</ol>
+
+{% if product_url %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-radius:999px;background:#3614C8;">
+  <a href="{{ product_url }}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:999px;">Explore {{ product }} while you wait</a>
+</td></tr></table>
+{% endif %}
+{% endblock %}

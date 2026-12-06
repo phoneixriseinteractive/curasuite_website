@@ -1,0 +1,29 @@
+{% extends "emails/base.html" %}
+{% block preheader %}{% if offer_title %}{{ offer_title }} — {% endif %}thanks for your interest in CuraSuite.{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#0E1033;">{% if is_guide %}Here's your guide{% else %}Your exclusive CuraSuite offer{% endif %}</h1>
+<p style="margin:0 0 16px;">Hi {{ name }},</p>
+<p style="margin:0 0 20px;">Thank you for your interest in CuraSuite. {% if is_guide %}Here's the guide you asked for{% else %}Here are the details of the offer you unlocked{% endif %} — a member of our team will also reach out personally to help you make the most of it.</p>
+
+{% if offer_title or offer_description %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F1FF;border:1px solid #EAE4FF;border-left:4px solid #22CBC6;border-radius:14px;">
+  <tr><td style="padding:20px 22px;">
+    <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5429E8;margin-bottom:6px;">{% if is_guide %}Your guide{% else %}Your offer{% endif %}</div>
+    {% if offer_title %}<div style="font-size:18px;font-weight:700;line-height:1.35;color:#0E1033;margin-bottom:6px;">{{ offer_title }}</div>{% endif %}
+    {% if offer_description %}<div style="font-size:14.5px;line-height:1.65;color:#3B3F63;">{{ offer_description|linebreaksbr }}</div>{% endif %}
+  </td></tr>
+</table>
+{% endif %}
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;"><tr>
+  {% if resource_url %}
+  <td style="border-radius:999px;background:#3614C8;"><a href="{{ resource_url }}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:999px;">Download the guide</a></td>
+  <td style="width:10px;"></td>
+  <td style="border-radius:999px;border:2px solid #3614C8;"><a href="{{ demo_url }}" style="display:inline-block;padding:11px 24px;font-size:15px;font-weight:700;color:#3614C8;text-decoration:none;border-radius:999px;">Book a free demo</a></td>
+  {% else %}
+  <td style="border-radius:999px;background:#3614C8;"><a href="{{ demo_url }}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:999px;">{% if is_guide %}Book a free demo{% else %}Claim it — book a free demo{% endif %}</a></td>
+  {% endif %}
+</tr></table>
+
+<p style="margin:24px 0 0;font-size:13.5px;color:#6B6F8E;">You told us: {{ organisation_label }} · {{ locations_label }}.</p>
+{% endblock %}

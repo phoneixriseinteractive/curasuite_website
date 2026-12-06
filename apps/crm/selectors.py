@@ -12,6 +12,26 @@ def get_all_leads(status: str = None) -> QuerySet:
         qs = qs.filter(status=status)
     return qs
 
+def get_leads_for_admin(*, status: str = "", source: str = "", search: str = "") -> QuerySet:
+    """Leads list at /manage/crm/leads/, most recently touched first."""
+    from django.db.models import Q
+
+    # -updated_at, not -created_at: capture_lead() merges a resubmission into the
+    # existing Lead, so a just-resubmitted lead should surface at the top.
+    qs = Lead.objects.select_related("assigned_to").order_by("-updated_at")
+    if status:
+        qs = qs.filter(status=status)
+    if source == Lead.Source.POPUP:
+        # A returning visitor's popup submission is merged into their existing lead,
+        # which keeps its first source — include those too.
+        qs = qs.filter(Q(source=source) | Q(popup_submissions__isnull=False)).distinct()
+    elif source:
+        qs = qs.filter(source=source)
+    if search:
+        qs = qs.filter(Q(full_name__icontains=search) | Q(email__icontains=search) | Q(phone__icontains=search))
+    return qs
+
+
 def get_recent_leads(limit: int = 20) -> QuerySet:
     # -updated_at, not -created_at: capture_lead() merges a resubmission (same
     # phone/email) into the existing Lead rather than creating a new row, so

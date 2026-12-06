@@ -3,7 +3,9 @@
 <div class="adm-page-header">
   <div><h1 class="adm-page-title">Popup Submissions</h1>
     <div class="adm-breadcrumb"><a href="{% url 'admin_panel:popup_settings' %}">Lead Popup</a> › Submissions</div></div>
+  <a href="{% url 'admin_panel:crm_leads' %}?source=popup" class="adm-btn adm-btn-primary">View popup leads in CRM →</a>
 </div>
+<p style="font-size:13px;color:var(--adm-text-secondary);margin:-4px 0 14px;">Every submission is also added to <strong>CRM → Leads</strong> (source “Website Popup”, with a note of the answers). This page keeps the raw popup answers for reporting.</p>
 <form method="get" class="adm-card" style="padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
   <input type="search" name="q" class="adm-input" style="max-width:280px;" placeholder="Search name, email, phone" value="{{ search }}">
   <select name="segment" class="adm-select" style="max-width:220px;"><option value="">All organisation types</option>{% for s in segments %}<option value="{{ s }}" {% if s == segment_filter %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>

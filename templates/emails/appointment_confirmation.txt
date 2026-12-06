@@ -1,0 +1,24 @@
+{% autoescape off %}Hi {{ name }},
+
+Thank you for booking a demo of {{ product }}. We've received your request and a product specialist will call you{% if phone %} on {{ phone }}{% endif %} within 1 business day to fix a time that suits you.
+
+Your request
+- Product: {{ product }}{% if organization %}
+- Clinic / organisation: {{ organization }}{% endif %}{% if specialty %}
+- Specialty: {{ specialty }}{% endif %}{% if city %}
+- City: {{ city }}{% endif %}
+
+What happens next
+1. We call you to confirm a convenient time.
+2. A 30-minute live walkthrough, tailored to your practice.
+3. We help you set up — training and onboarding are included.
+{% if product_url %}
+Explore {{ product }}: {{ product_url }}
+{% endif %}
+Questions? Just reply to this email or write to {{ contact_email }}.{% if whatsapp_phone %}
+WhatsApp: https://wa.me/{{ whatsapp_phone }}{% endif %}
+
+Warm regards,
+Team CuraSuite
+{{ site_url }}
+{% endautoescape %}

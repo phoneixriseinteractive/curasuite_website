@@ -170,19 +170,15 @@ def dashboard(request):
 @admin_required
 def crm_leads(request):
     from apps.crm.models import Lead
-    # -updated_at, not -created_at: capture_lead() merges a resubmission (same
-    # phone/email) into the existing Lead rather than creating a new row, so
-    # sorting by created_at alone would leave a just-resubmitted lead stuck
-    # wherever it was first created instead of surfacing it at the top.
-    qs = Lead.objects.select_related("assigned_to").order_by("-updated_at")
+    from apps.crm.selectors import get_leads_for_admin
     status = request.GET.get("status", "")
+    source = request.GET.get("source", "")
     search = request.GET.get("q", "").strip()
-    if status: qs = qs.filter(status=status)
-    if search: qs = qs.filter(full_name__icontains=search) | qs.filter(email__icontains=search)
+    qs = get_leads_for_admin(status=status, source=source, search=search)
     page = Paginator(qs, 20).get_page(request.GET.get("page", 1))
     return render(request, "admin_panel/crm/leads.html", {
-        "leads": page, "status_filter": status, "search": search,
-        "lead_statuses": Lead.Status.choices,
+        "leads": page, "status_filter": status, "source_filter": source, "search": search,
+        "lead_statuses": Lead.Status.choices, "lead_sources": Lead.Source.choices,
         "stats": get_dashboard_stats(),
         "page_title": "Leads", "active_nav": "crm",
     })

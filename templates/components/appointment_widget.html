@@ -163,6 +163,7 @@
 function appointmentWidget() {
   return {
     isOpen: false,
+    blankForm: '',
     step: 1,
     selectedProduct: '',
     selectedProductName: '',
@@ -183,8 +184,20 @@ function appointmentWidget() {
       this.utmParams.utm_medium   = params.get('utm_medium')   || '';
       this.utmParams.utm_campaign = params.get('utm_campaign') || '';
       this.utmParams.utm_content  = params.get('utm_content')  || params.get('gclid') || params.get('fbclid') || '';
+      // Keep the empty form: after a booking the confirmation replaces it (HTMX swap).
+      const wrap = this.$el.querySelector('#appointment-form-wrap');
+      this.blankForm = wrap ? wrap.innerHTML : '';
     },
-    open() { this.isOpen = true; this.step = 1; document.body.style.overflow = 'hidden'; },
+    open() {
+      this.resetFormIfBooked();
+      this.isOpen = true; this.step = 1; document.body.style.overflow = 'hidden';
+    },
+    resetFormIfBooked() {
+      const wrap = this.$el.querySelector('#appointment-form-wrap');
+      if (!wrap || !this.blankForm || !wrap.querySelector('[data-appointment-done]')) return;
+      wrap.innerHTML = this.blankForm;          // Alpine picks up the new nodes itself
+      if (window.htmx) window.htmx.process(wrap);
+    },
     close() { this.isOpen = false; document.body.style.overflow = ''; },
     selectProduct(key, name) {
       this.selectedProduct = name;  // store display name — matches Lead.product_interest convention

@@ -3,7 +3,7 @@ import logging
 
 from django.db import transaction
 
-from apps.crm.models import Lead
+from apps.crm.models import Lead, LeadNote
 from apps.crm.services import capture_lead
 
 from .models import LeadPopup, PopupChoice, PopupSubmission
@@ -75,8 +75,50 @@ def submit_popup(*, organisation: PopupChoice, locations: PopupChoice, full_name
         phone=phone,
         page_url=page_url[:500],
     )
+    # A returning visitor is merged into their existing lead (which keeps its original
+    # source), so record the popup on the lead itself where sales will see it.
+    LeadNote.objects.create(lead=lead, content=_popup_note(submission))
+    send_popup_offer_email(submission, organisation)
     logger.info("Popup submission from %s (%s / %s)", email, organisation.label, locations.label)
     return submission
+
+
+def _popup_note(submission: PopupSubmission) -> str:
+    lines = [
+        "Website popup submission",
+        f"Organisation: {submission.organisation_label}",
+        f"Locations: {submission.locations_label}",
+        f"Offer shown: {submission.offer_title or '—'}",
+    ]
+    if submission.page_url:
+        lines.append(f"Page: {submission.page_url}")
+    return "\n".join(lines)
+
+
+def send_popup_offer_email(submission: PopupSubmission, organisation: PopupChoice) -> None:
+    """Email the visitor the offer (or guide link) they just unlocked in the popup."""
+    from apps.core.services import send_branded_email
+    from apps.seo.schema import get_site_url
+
+    site = get_site_url()
+    resource_url = organisation.resource_url
+    if resource_url.startswith("/"):
+        resource_url = site + resource_url
+    is_guide = organisation.offer_type == PopupChoice.OfferType.GUIDE
+    title = organisation.offer_title
+    send_branded_email(
+        to=submission.email,
+        subject=(title if title else "Thank you for your interest in CuraSuite")[:150],
+        template="popup_offer",
+        context={
+            "name": submission.full_name, "is_guide": is_guide,
+            "offer_title": title, "offer_description": organisation.offer_description,
+            "resource_url": resource_url,
+            "demo_url": f"{site}/contact/",
+            "organisation_label": submission.organisation_label,
+            "locations_label": submission.locations_label,
+        },
+    )
 
 
 def _int(value, default: int) -> int:

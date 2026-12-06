@@ -18,6 +18,11 @@ def get_product_by_slug(slug: str) -> Product | None:
     return Product.objects.filter(slug=slug).first()
 
 
+def get_product_by_name(name: str) -> Product | None:
+    """Published product by display name ("CuraOS"), as forms store product_interest."""
+    return Product.objects.filter(name__iexact=name).first() if name else None
+
+
 def get_product_by_key(key: str) -> Product | None:
     """Return a single published product by its key (curacms, curalabs, curasuite)."""
     return Product.objects.filter(key=key).first()
