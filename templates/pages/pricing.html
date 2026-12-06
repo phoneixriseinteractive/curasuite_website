@@ -1,8 +1,8 @@
 {% extends "base/base.html" %}
 {% load static icons %}
 
-{% block seo_title %}{% if seo %}{{ seo.get_title }}{% else %}CuraSuite Pricing | CuraOS & CuraLabs Plans{% endif %}{% endblock %}
-{% block meta_description %}{% if seo %}{{ seo.get_description }}{% else %}Transparent pricing for CuraOS (clinic & hospital management) and CuraLabs (lab digital platform). Unlimited staff, setup and training included.{% endif %}{% endblock %}
+{% block seo_title %}{% if seo.get_title %}{{ seo.get_title }}{% else %}CuraSuite Pricing | CuraOS & CuraLabs Plans{% endif %}{% endblock %}
+{% block meta_description %}{% if seo.get_description %}{{ seo.get_description }}{% else %}Transparent pricing for CuraOS (clinic & hospital management) and CuraLabs (lab digital platform). Unlimited staff, setup and training included.{% endif %}{% endblock %}
 
 {% block content %}
 {% include "components/sections/hero.html" with visual="center" explore_url="#plans" explore_label="See plans" %}

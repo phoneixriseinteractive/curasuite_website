@@ -18,11 +18,12 @@ def navigation(request):
         "SOCIAL_LINKS": social_links,
         "ALL_PRODUCTS": all_products,
         "PRIMARY_NAV": [
-            {"label": "Home", "url": "/", "has_dropdown": False, "children": []},
-            {"label": "About Us", "url": "/about/", "has_dropdown": False, "children": []},
+            {"label": "Home", "url": "/", "icon": "house", "has_dropdown": False, "children": []},
+            {"label": "About Us", "url": "/about/", "icon": "users", "has_dropdown": False, "children": []},
             {
                 "label": "Products",
                 "url": "/products/",
+                "icon": "package",
                 "has_dropdown": True,
                 "children": [
                     {"label": "CuraOS",   "url": "/products/curaos/",   "icon": "stethoscope",
@@ -34,6 +35,7 @@ def navigation(request):
             {
                 "label": "Solutions",
                 "url": "/solutions/doctors/",
+                "icon": "lightbulb",
                 "has_dropdown": True,
                 "children": [
                     {"label": "For Doctors, Clinics & Hospitals", "url": "/solutions/doctors/", "icon": "building",
@@ -42,8 +44,8 @@ def navigation(request):
                      "description": "Online booking, home collection & instant reports"},
                 ],
             },
-            {"label": "Pricing", "url": "/pricing/", "has_dropdown": False, "children": []},
-            {"label": "Blogs",   "url": "/blog/",    "has_dropdown": False, "children": []},
-            {"label": "Contact", "url": "/contact/", "has_dropdown": False, "children": []},
+            {"label": "Pricing", "url": "/pricing/", "icon": "credit-card", "has_dropdown": False, "children": []},
+            {"label": "Blogs",   "url": "/blog/",    "icon": "file-text", "has_dropdown": False, "children": []},
+            {"label": "Contact", "url": "/contact/", "icon": "phone", "has_dropdown": False, "children": []},
         ],
     }

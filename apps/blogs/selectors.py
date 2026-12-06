@@ -31,6 +31,34 @@ def get_all_categories() -> QuerySet:
 def get_all_tags() -> QuerySet:
     return BlogTag.objects.order_by("name")
 
+def get_tag_by_slug(slug: str) -> BlogTag | None:
+    return BlogTag.objects.filter(slug=slug).first()
+
+TAG_CLOUD_LEVELS = 5
+
+
+def get_tag_cloud() -> list[dict]:
+    """Tags used by at least one published post, alphabetical, each with its post count
+    and a size level from 1 (least used) to TAG_CLOUD_LEVELS (most used)."""
+    from django.db.models import Count, Q
+    tags = list(
+        BlogTag.objects
+        .annotate(post_count=Count("posts", filter=Q(posts__in=Blog.objects.all()), distinct=True))
+        .filter(post_count__gt=0)
+        .order_by("name")
+    )
+    if not tags:
+        return []
+    low = min(t.post_count for t in tags)
+    high = max(t.post_count for t in tags)
+    span = high - low
+    middle = (TAG_CLOUD_LEVELS + 1) // 2
+    return [
+        {"tag": t, "count": t.post_count,
+         "level": middle if not span else 1 + round((t.post_count - low) * (TAG_CLOUD_LEVELS - 1) / span)}
+        for t in tags
+    ]
+
 def get_approved_comments(blog: Blog) -> QuerySet:
     return BlogComment.objects.filter(blog=blog, status=BlogComment.Status.APPROVED).order_by("created_at")
 

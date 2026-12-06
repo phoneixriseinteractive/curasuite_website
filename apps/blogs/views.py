@@ -11,9 +11,10 @@ from apps.seo.selectors import get_seo_for_object
 
 from .forms import BlogCommentForm
 from .selectors import (
-    get_all_categories, get_all_tags, get_approved_comments, get_blog_by_slug,
+    get_all_categories, get_approved_comments, get_blog_by_slug,
     get_blogs_by_category, get_blogs_by_tag, get_featured_blogs,
-    get_published_blogs, get_related_blogs, get_visitor_reaction,
+    get_published_blogs, get_related_blogs, get_tag_by_slug, get_tag_cloud,
+    get_visitor_reaction,
 )
 
 # Anonymous visitor id, so each browser can like / rate a post once.
@@ -46,7 +47,7 @@ def blog_list(request):
     page = paginator.get_page(request.GET.get("page", 1))
     return render(request, "blogs/blog_list.html", {
         "blogs": page, "featured": get_featured_blogs(),
-        "categories": get_all_categories(), "tags": get_all_tags(),
+        "categories": get_all_categories(), "tag_cloud": get_tag_cloud(),
     })
 
 
@@ -139,6 +140,7 @@ def blog_category(request, slug: str):
         "blogs": page, "categories": get_all_categories(),
         "active_category_slug": slug, "active_category": category,
         "seo": get_seo_for_object(category) if category else None,
+        "tag_cloud": get_tag_cloud(),
     })
 
 
@@ -148,5 +150,6 @@ def blog_tag(request, slug: str):
     page = paginator.get_page(request.GET.get("page", 1))
     return render(request, "blogs/blog_list.html", {
         "blogs": page, "active_tag_slug": slug,
-        "categories": get_all_categories(),
+        "active_tag": get_tag_by_slug(slug),
+        "categories": get_all_categories(), "tag_cloud": get_tag_cloud(),
     })

@@ -1,11 +1,12 @@
 {% extends "base/base.html" %}
 {% load static icons %}
 
-{% block seo_title %}{% if seo %}{{ seo.get_title }}{% else %}{{ blog.title }} | {{ SITE_NAME }}{% endif %}{% endblock %}
-{% block meta_description %}{% if seo %}{{ seo.get_description }}{% else %}{{ blog.excerpt }}{% endif %}{% endblock %}
-{% block og_title %}{% if seo %}{{ seo.get_og_title|default:blog.title }}{% else %}{{ blog.title }}{% endif %}{% endblock %}
+{% block seo_title %}{% if seo.get_title %}{{ seo.get_title }}{% else %}{{ blog.title }} | {{ SITE_NAME }}{% endif %}{% endblock %}
+{% block meta_description %}{% if seo.get_description %}{{ seo.get_description }}{% else %}{{ blog.excerpt }}{% endif %}{% endblock %}
+{% block og_title %}{% if seo.get_og_title %}{{ seo.get_og_title }}{% else %}{{ blog.title }}{% endif %}{% endblock %}
 {% block og_description %}{% if seo and seo.og_description %}{{ seo.og_description }}{% else %}{{ blog.excerpt }}{% endif %}{% endblock %}
-{% block og_image %}{% if seo and seo.og_image %}{{ request.scheme }}://{{ request.get_host }}{{ seo.og_image.url }}{% elif blog.featured_image %}{{ request.scheme }}://{{ request.get_host }}{{ blog.featured_image.url }}{% endif %}{% endblock %}
+{% block og_image %}{% if seo and seo.og_image %}{{ request.scheme }}://{{ request.get_host }}{{ seo.og_image.url }}{% elif blog.featured_image %}{{ request.scheme }}://{{ request.get_host }}{{ blog.featured_image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_type %}article{% endblock %}
 
 {% block content %}
 <article>

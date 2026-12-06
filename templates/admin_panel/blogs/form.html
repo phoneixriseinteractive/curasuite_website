@@ -107,7 +107,7 @@
           <div class="adm-form-group">
             <input type="file" name="featured_image" id="featured_image" class="adm-input"
                    accept="image/jpeg,image/png,image/webp,image/gif"
-                   @change="const f = $event.target.files[0]; if (f) { preview = URL.createObjectURL(f); removing = false; }">
+                   @change="const f = $event.target.files[0]; if (f) { preview = URL.createObjectURL(f); removing = false; $dispatch('featured-image-changed', preview); }">
             <div style="font-size:11px;color:var(--adm-text-muted);margin-top:4px;">JPEG, PNG, WebP or GIF · max 10MB · 1200×630 recommended (used for listings &amp; social cards)</div>
           </div>
           <div class="adm-form-group"{% if not blog_obj.featured_image %} style="margin-bottom:0;"{% endif %}>
@@ -117,7 +117,7 @@
           </div>
           {% if blog_obj.featured_image %}
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;color:var(--adm-red);">
-            <input type="checkbox" name="remove_featured_image" x-model="removing" style="accent-color:var(--adm-red);">
+            <input type="checkbox" name="remove_featured_image" x-model="removing" @change="$dispatch('featured-image-changed', removing ? '' : preview)" style="accent-color:var(--adm-red);">
             Remove featured image
           </label>
           {% endif %}
@@ -125,7 +125,7 @@
       </div>
 
       {# SEO #}
-      {% include "admin_panel/components/seo_panel.html" with seo=seo default_schema="BlogPosting" og_image_upload=True %}
+      {% include "admin_panel/components/seo_panel.html" with seo=seo default_schema="BlogPosting" og_image_upload=True og_fallback=blog_obj.featured_image %}
 
       {# Category & Tags #}
       <div class="adm-card">

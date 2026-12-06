@@ -1,15 +1,16 @@
 {% extends "base/base.html" %}
+{% load icons %}
 {% comment %} `seo` is only set when this template is rendered for a specific BlogCategory
    (see blog_category() in views.py) — the plain /blog/ index and /blog/tag/<slug>/
    fall back to the generic blog listing copy below.{% endcomment %}
-{% block seo_title %}{% if seo %}{{ seo.get_title }}{% else %}Healthcare Insights & Tech Blog | CuraSuite{% endif %}{% endblock %}
-{% block meta_description %}{% if seo %}{{ seo.get_description }}{% else %}Stay updated with the latest trends in healthcare marketing, digital transformation, AI in medicine, and clinic growth strategies.{% endif %}{% endblock %}
+{% block seo_title %}{% if seo.get_title %}{{ seo.get_title }}{% else %}Healthcare Insights & Tech Blog | CuraSuite{% endif %}{% endblock %}
+{% block meta_description %}{% if seo.get_description %}{{ seo.get_description }}{% else %}Stay updated with the latest trends in healthcare marketing, digital transformation, AI in medicine, and clinic growth strategies.{% endif %}{% endblock %}
 
 {% block content %}
 <section class="cs-page-head">
   <div class="cs-container">
     <span class="cs-eyebrow">CuraSuite blog</span>
-    <h1>{% if active_category %}{{ active_category.name }}{% else %}CuraSuite <span class="cs-grad-text">Insights</span>{% endif %}</h1>
+    <h1>{% if active_category %}{{ active_category.name }}{% elif active_tag %}<span class="cs-grad-text">#</span>{{ active_tag.name }}{% else %}CuraSuite <span class="cs-grad-text">Insights</span>{% endif %}</h1>
     <p>Healthcare technology, clinic growth, and digital transformation.</p>
   </div>
 </section>
@@ -25,21 +26,39 @@
     </nav>
     {% endif %}
 
-    {% if blogs.object_list %}
-    <div class="cs-grid cs-grid--3">
-      {% for blog in blogs %}{% include "blogs/partials/post_card.html" %}{% endfor %}
-    </div>
+    <div class="cs-blayout{% if not tag_cloud %} cs-blayout--solo{% endif %}">
+      <div class="cs-blayout__main">
+        {% if blogs.object_list %}
+        <div class="cs-grid {% if tag_cloud %}cs-grid--2{% else %}cs-grid--3{% endif %}">
+          {% for blog in blogs %}{% include "blogs/partials/post_card.html" %}{% endfor %}
+        </div>
 
-    {% if blogs.has_other_pages %}
-    <nav class="cs-bpager" aria-label="Pagination">
-      {% if blogs.has_previous %}<a href="?page={{ blogs.previous_page_number }}" class="cs-btn cs-btn--outline cs-btn--sm">← Previous</a>{% endif %}
-      <span>Page {{ blogs.number }} of {{ blogs.paginator.num_pages }}</span>
-      {% if blogs.has_next %}<a href="?page={{ blogs.next_page_number }}" class="cs-btn cs-btn--outline cs-btn--sm">Next →</a>{% endif %}
-    </nav>
-    {% endif %}
-    {% else %}
-    <p class="cs-muted" style="text-align:center;padding:64px 0;">No posts yet. Check back soon.</p>
-    {% endif %}
+        {% if blogs.has_other_pages %}
+        <nav class="cs-bpager" aria-label="Pagination">
+          {% if blogs.has_previous %}<a href="?page={{ blogs.previous_page_number }}" class="cs-btn cs-btn--outline cs-btn--sm">← Previous</a>{% endif %}
+          <span>Page {{ blogs.number }} of {{ blogs.paginator.num_pages }}</span>
+          {% if blogs.has_next %}<a href="?page={{ blogs.next_page_number }}" class="cs-btn cs-btn--outline cs-btn--sm">Next →</a>{% endif %}
+        </nav>
+        {% endif %}
+        {% else %}
+        <p class="cs-muted" style="text-align:center;padding:64px 0;">No posts yet. Check back soon.</p>
+        {% endif %}
+      </div>
+
+      {% if tag_cloud %}
+      <aside class="cs-blayout__side" aria-labelledby="tag-cloud-title">
+        <div class="cs-bside">
+          <h2 id="tag-cloud-title" class="cs-bside__title">{% icon "tag" size=18 %} Popular tags</h2>
+          {# Bigger tag = used by more published posts (level 1–5, see get_tag_cloud) #}
+          <ul class="cs-tagcloud">
+            {% for t in tag_cloud %}
+            <li><a href="{{ t.tag.get_absolute_url }}" class="cs-tagcloud__tag cs-tagcloud__tag--{{ t.level }}{% if active_tag_slug == t.tag.slug %} is-on{% endif %}"{% if active_tag_slug == t.tag.slug %} aria-current="page"{% endif %} title="{{ t.count }} post{{ t.count|pluralize }}">{{ t.tag.name }}<span class="cs-tagcloud__n"> ({{ t.count }})</span></a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </aside>
+      {% endif %}
+    </div>
   </div>
 </section>
 {% endblock %}

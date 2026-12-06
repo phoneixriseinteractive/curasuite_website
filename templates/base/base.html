@@ -21,11 +21,11 @@
   <meta name="theme-color" content="#3614C8">
 
   {# ── Open Graph ──────────────────────────────────────────────────────────── #}
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:title" content="{% block og_title %}{{ SITE_NAME }}{% endblock %}">
   <meta property="og:description" content="{% block og_description %}{% endblock %}">
   <meta property="og:url" content="{{ CANONICAL_URL }}">
-  <meta property="og:image" content="{% block og_image %}{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/brand/og-default.png' %}{% endblock %}">
   <meta name="twitter:card" content="summary_large_image">
 
   {# ── Analytics (head) ────────────────────────────────────────────────────── #}

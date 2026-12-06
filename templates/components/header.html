@@ -11,7 +11,7 @@
         {% if item.has_dropdown and item.children %}
         <div class="cs-nav__item" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @keydown.escape="open = false">
           <button type="button" class="cs-nav__link{% if request.path|slice:':10' == item.url|slice:':10' %} is-active{% endif %}" @click="open = !open" :aria-expanded="open">
-            {{ item.label }}
+            {% icon item.icon size=16 css_class="cs-nav__ico" %}{{ item.label }}
             <span :style="open && 'transform:rotate(180deg)'" style="display:inline-flex;transition:transform .2s;">{% icon "chevron-down" size=15 %}</span>
           </button>
           <div class="cs-nav__menu" x-show="open" x-cloak @click.outside="open = false" x-transition.opacity.duration.200ms>
@@ -24,7 +24,7 @@
           </div>
         </div>
         {% else %}
-        <a href="{{ item.url }}" class="cs-nav__link{% if item.url == '/' and request.path == '/' %} is-active{% elif item.url != '/' and item.url in request.path %} is-active{% endif %}">{{ item.label }}</a>
+        <a href="{{ item.url }}" class="cs-nav__link{% if item.url == '/' and request.path == '/' %} is-active{% elif item.url != '/' and item.url in request.path %} is-active{% endif %}">{% icon item.icon size=16 css_class="cs-nav__ico" %}{{ item.label }}</a>
         {% endif %}
       {% endfor %}
     </nav>
@@ -42,13 +42,13 @@
     {% for item in PRIMARY_NAV %}
       {% if item.has_dropdown and item.children %}
       <div x-data="{ sub: false }">
-        <button type="button" class="cs-mobile__toggle" @click="sub = !sub" :aria-expanded="sub">{{ item.label }} {% icon "chevron-down" size=16 %}</button>
+        <button type="button" class="cs-mobile__toggle" @click="sub = !sub" :aria-expanded="sub"><span class="cs-mobile__label">{% icon item.icon size=18 %}{{ item.label }}</span> {% icon "chevron-down" size=16 %}</button>
         <div class="cs-mobile__sub" x-show="sub" x-cloak>
-          {% for child in item.children %}<a href="{{ child.url }}">{{ child.label }}</a>{% endfor %}
+          {% for child in item.children %}<a href="{{ child.url }}"><span class="cs-mobile__label">{% icon child.icon size=17 %}{{ child.label }}</span></a>{% endfor %}
         </div>
       </div>
       {% else %}
-      <a href="{{ item.url }}">{{ item.label }}</a>
+      <a href="{{ item.url }}"><span class="cs-mobile__label">{% icon item.icon size=18 %}{{ item.label }}</span></a>
       {% endif %}
     {% endfor %}
     <a href="/contact/" class="cs-btn cs-btn--primary cs-btn--block" style="margin-top:18px;border-bottom:0;color:#fff;justify-content:center;">Book Free Demo</a>

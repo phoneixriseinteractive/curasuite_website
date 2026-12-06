@@ -7,7 +7,7 @@ so every PNG is pixel-identical in shape and colour to the logo the site uses. R
 is done by headless Microsoft Edge (transparent background); Pillow downsizes favicons
 and writes favicon.ico. It also writes the plain horizontal logos (no panel, no tagline)
 back to static/img/brand/ as curasuite-logo-color.svg and curasuite-logo-white.svg, plus
-curasuite-logo-color.png for the site header.
+curasuite-logo-color.png for the site header and og-default.png (default share image).
 """
 import os
 import re
@@ -192,6 +192,8 @@ def main():
     square(s_white, "5-social/profile-picture-1080.png", 1080, inset=0.42)    # circle-crop safe
     render(doc('<rect width="1200" height="630" fill="url(#g)"/>' + fit(tag_white, 1200, 630, 840, 300), 1200, 630),
            1200, 630, OUT / "5-social/share-image-1200x630.png")
+    # Default og:image for pages without their own (templates/base/base.html).
+    (SRC / "og-default.png").write_bytes((OUT / "5-social/share-image-1200x630.png").read_bytes())
 
     # Preview sheet of every lockup on light and dark
     rows = [h_color, tag_color, s_color, mark_c]

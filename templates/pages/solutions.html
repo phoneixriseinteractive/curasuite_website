@@ -2,8 +2,8 @@
 {% load static icons %}
 {# Solutions sales page — one template for both audiences (context built in apps/pages/views.py from pages/content.py). #}
 
-{% block seo_title %}{% if seo %}{{ seo.get_title }}{% else %}{{ page.title }} | CuraSuite{% endif %}{% endblock %}
-{% block meta_description %}{% if seo %}{{ seo.get_description }}{% else %}{{ page.excerpt }}{% endif %}{% endblock %}
+{% block seo_title %}{% if seo.get_title %}{{ seo.get_title }}{% else %}{{ page.title }} | CuraSuite{% endif %}{% endblock %}
+{% block meta_description %}{% if seo.get_description %}{{ seo.get_description }}{% else %}{{ page.excerpt }}{% endif %}{% endblock %}
 
 {% block content %}
 {% if audience == "labs" %}
